@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS phone_tac_catalog (
+  tac CHAR(8) NOT NULL,
+  brand VARCHAR(150) NOT NULL,
+  model_details VARCHAR(2000) NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (tac),
+  KEY idx_phone_tac_brand (brand)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
