@@ -1719,6 +1719,18 @@ html[data-theme="dark"] .notification-unread-label { background: #234f31; color:
 }
 .hero-phone-copy { position: relative; z-index: 2; width: 56%; }
 .hero-phone-copy .hero-panel-head { margin-bottom: 20px; line-height: 1.6; }
+.hero-login-link {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  padding: 0 12px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.hero-login-link:hover { color: #b6e8c2; text-decoration: underline; text-underline-offset: 4px; }
+.hero-login-link:focus-visible { border-radius: 4px; outline: 2px solid #b6e8c2; outline-offset: 2px; }
 .hero-phone-title {
   display: block;
   max-width: 170px;

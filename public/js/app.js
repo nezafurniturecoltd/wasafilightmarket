@@ -484,6 +484,7 @@
   };
   var pageCopy = {
     "RWANDA'S DIGITAL MARKETPLACE": ["ISOKO RY'UBUCURUZI RYO MU RWANDA", "LE MARCHÉ NUMÉRIQUE DU RWANDA"],
+    "SOLD": ["BYAGURISHIJWE", "VENDU"],
     "Find what matters.": ["Shaka icyo ukeneye.", "Trouvez ce qui compte."],
     "Trade with confidence.": ["Gura kandi ugurishe wizeye.", "Achetez et vendez en toute confiance."],
     "Discover trusted listings across electronics, property, vehicles, home, agriculture, fashion and local services. Compare options and connect directly.": ["Shakisha amatangazo yizewe y'ikoranabuhanga, imitungo, ibinyabiziga, ibikoresho byo mu rugo, ubuhinzi, imyambaro na serivisi zo mu karere. Gereranya kandi uvugane n'abagurisha.", "Découvrez des annonces fiables dans l'électronique, l'immobilier, les véhicules, la maison, l'agriculture, la mode et les services locaux. Comparez et contactez directement les vendeurs."],
