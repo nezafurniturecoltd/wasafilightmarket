@@ -32,7 +32,7 @@ router.get("/", wrap(async (req, res) => {
 <div class="hero-phone-panel"><div class="hero-phone-copy"><div class="hero-panel-head">A smarter way to discover</div><strong class="hero-phone-title">Google Pixel 5</strong><a class="hero-phone-link" href="/sold" data-i18n="sold">Sold items</a></div><img class="hero-phone-image" src="/images/banners/google-pixel-5-cutout.png" alt="Google Pixel 5 smartphone" width="217" height="349"><span class="hero-phone-stamp">SOLD</span></div>
 </div></section>
 <section class="section"><div class="container"><div class="section-head"><div><h2>Explore categories</h2><p>Browse by what you are looking for.</p></div><a class="section-link" href="/categories">All categories →</a></div>${categoryGrid}</div></section>
-<section class="section section-soft"><div class="container"><div class="section-head"><div><h2>Recently listed</h2><p>Latest available products from sellers.</p></div><a class="section-link" href="/products">View all →</a></div>${productGrid(products, "No live listings yet. Available listings appear here after publication.")}</div></section>`,
+<section class="section section-soft"><div class="container"><div class="section-head"><div><h2>Recently listed</h2><p>Latest available products from sellers.</p></div><a class="section-link" href="/products">View all →</a></div>${productGrid(products, "No live listings yet. Available listings appear here after publication.", { currentUserId: req.user?.id })}</div></section>`,
   });
 }));
 
@@ -105,7 +105,7 @@ ${category ? html`<input type="hidden" name="category" value="${category}">` : "
 ${subcategory ? html`<input type="hidden" name="subcategory" value="${subcategory}">` : ""}
 <div class="field"><input name="search" placeholder="Search products..." value="${search}"></div>
 <button class="btn">Search</button></form></div>
-<div class="container content">${productGrid(rows, "No available products found.", { selectable: true })}
+<div class="container content">${productGrid(rows, "No available products found.", { selectable: true, currentUserId: req.user?.id })}
 ${rows.length ? html`<aside class="marketplace-cart" data-marketplace-cart role="region" aria-label="Selected products" hidden>
 <div class="marketplace-cart-summary"><div><strong><span data-cart-count>0</span> selected</strong>
 <p data-cart-preview>Select products with the heart to start your buy list.</p></div>

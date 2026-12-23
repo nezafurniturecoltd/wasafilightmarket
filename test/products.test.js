@@ -27,18 +27,18 @@ test("product detail purchase action submits a purchase inquiry without a public
   const purchase = productPurchaseInquiryAction(productId, "Blue phone & case");
   const actions = toString(productContactActions("", "Blue phone & case", { purchaseAction: purchase }));
 
-  assert.match(actions, /class="product-contact-actions product-detail-contact-actions product-purchase-only"/);
+  assert.match(actions, /class="product-contact-actions product-contact-actions-purchase product-purchase-only"/);
   assert.match(actions, new RegExp(`action="/products/${productId}/inquiries"`));
   assert.match(actions, /name="message"/);
   assert.match(actions, /I am interested in purchasing Blue phone &amp; case/);
   assert.match(actions, /class="btn product-purchase-action"[^>]*>[\s\S]*<span>Purchase<\/span>/);
 
   const allActions = toString(productContactActions("0788 123 456", "Blue phone & case", { purchaseAction: purchase }));
-  assert.match(allActions, /class="product-contact-actions product-detail-contact-actions"/);
+  assert.match(allActions, /class="product-contact-actions product-contact-actions-purchase"/);
   assert.match(allActions, /<span>Call<\/span>[\s\S]*<span>WhatsApp<\/span>[\s\S]*<span>Purchase<\/span>/);
 });
 
-test("marketplace cards include commissioner stars, public contact, and buy-list controls", () => {
+test("marketplace cards include commissioner stars, public contact, purchase inquiry, and buy-list controls", () => {
   const card = toString(productCard({
     id: "11111111-1111-4111-8111-111111111111",
     title: "Phone & case",
@@ -53,12 +53,50 @@ test("marketplace cards include commissioner stars, public contact, and buy-list
     contact_phone: "0788 123 456",
     average_rating: 4.5,
     rating_count: 2,
-  }, { selectable: true }));
+  }, { selectable: true, currentUserId: "33333333-3333-4333-8333-333333333333" }));
 
   assert.match(card, /Average commissioner rating 4\.5 out of 5 from 2 ratings/);
   assert.match(card, /★{5}/);
   assert.match(card, /href="https:\/\/wa\.me\/250788123456\?/);
   assert.match(card, /data-product-phone="250788123456"/);
   assert.match(card, /aria-label="Add Phone &amp; case to buy list" aria-pressed="false"/);
-  assert.doesNotMatch(card, /product-purchase-action/);
+  assert.match(card, /action="\/products\/11111111-1111-4111-8111-111111111111\/inquiries"/);
+  assert.match(card, /product-purchase-action/);
+
+  const sellerCard = toString(productCard({
+    id: "11111111-1111-4111-8111-111111111111",
+    title: "Phone & case",
+    price: 250000,
+    status: "available",
+    seller_id: "22222222-2222-4222-8222-222222222222",
+    contact_phone: "0788 123 456",
+  }, { currentUserId: "22222222-2222-4222-8222-222222222222" }));
+  assert.doesNotMatch(sellerCard, /product-purchase-action/);
+
+  const guestCard = toString(productCard({
+    id: "11111111-1111-4111-8111-111111111111",
+    title: "Phone & case",
+    status: "available",
+    seller_id: "22222222-2222-4222-8222-222222222222",
+    contact_phone: "0788 123 456",
+  }));
+  assert.doesNotMatch(guestCard, /product-purchase-action/);
+
+  const noPhoneCard = toString(productCard({
+    id: "11111111-1111-4111-8111-111111111111",
+    title: "Phone & case",
+    status: "available",
+    seller_id: "22222222-2222-4222-8222-222222222222",
+  }, { currentUserId: "33333333-3333-4333-8333-333333333333" }));
+  assert.match(noPhoneCard, /product-purchase-action/);
+  assert.doesNotMatch(noPhoneCard, /product-call-action|product-whatsapp-action/);
+
+  const soldCard = toString(productCard({
+    id: "11111111-1111-4111-8111-111111111111",
+    title: "Phone & case",
+    status: "sold",
+    seller_id: "22222222-2222-4222-8222-222222222222",
+    contact_phone: "0788 123 456",
+  }, { currentUserId: "33333333-3333-4333-8333-333333333333" }));
+  assert.doesNotMatch(soldCard, /product-purchase-action/);
 });

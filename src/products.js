@@ -45,7 +45,7 @@ export function productContactActions(phone, title, { purchaseAction = "" } = {}
 
   const message = encodeURIComponent(`Hello, I am interested in: ${title}`);
   const layoutClass = purchaseAction
-    ? ` product-detail-contact-actions${whatsappPhone ? "" : " product-purchase-only"}`
+    ? ` product-contact-actions-purchase${whatsappPhone ? "" : " product-purchase-only"}`
     : "";
   return html`<div class="product-contact-actions${layoutClass}">
     ${whatsappPhone ? html`<a class="btn product-call-action" href="tel:+${whatsappPhone}" aria-label="Call seller">
@@ -93,11 +93,16 @@ export async function fetchProductCards(status, limit) {
   return rows;
 }
 
-export function productCard(row, { selectable = false } = {}) {
+export function productCard(row, { selectable = false, currentUserId = null } = {}) {
   const condition = String(row.product_condition || "used").replaceAll("_", " ");
   const currency = row.currency || "RWF";
   const imageUrl = mediaUrl(row.storage_path);
-  const contactActions = row.contact_phone ? productContactActions(row.contact_phone, row.title) : "";
+  const purchaseAction = row.status === "available" && currentUserId && currentUserId !== row.seller_id
+    ? productPurchaseInquiryAction(row.id, row.title)
+    : "";
+  const contactActions = row.contact_phone || purchaseAction
+    ? productContactActions(row.contact_phone, row.title, { purchaseAction })
+    : "";
   const whatsappPhone = normalizeWhatsAppPhone(row.contact_phone);
   const price = `${currency} ${Number(row.price).toLocaleString("en-RW", { maximumFractionDigits: 0 })}`;
   const phoneSpecs = row.category_name === "Phones and smartphones" ? extractPhoneSpecs(row.description) : "";
@@ -141,8 +146,8 @@ export function productCard(row, { selectable = false } = {}) {
 </article>`;
 }
 
-export function productGrid(rows, emptyText, { selectable = false } = {}) {
+export function productGrid(rows, emptyText, { selectable = false, currentUserId = null } = {}) {
   return rows.length
-    ? html`<div class="product-grid">${rows.map((row) => productCard(row, { selectable }))}</div>`
+    ? html`<div class="product-grid">${rows.map((row) => productCard(row, { selectable, currentUserId }))}</div>`
     : html`<div class="empty">${emptyText}</div>`;
 }
