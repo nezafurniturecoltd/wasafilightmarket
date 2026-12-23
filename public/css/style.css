@@ -96,11 +96,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 /* Category and listing cards */
 .category-grid, .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .category-card, .product-card, .panel, .form-card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
-.category-card { padding: 18px; transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+.category-card { padding: 14px; transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
 .category-card:hover, .product-card:hover { transform: translateY(-5px); border-color: #b8d3f8; box-shadow: 0 20px 44px rgba(14, 52, 94, .12); }
 .category-card svg { color: var(--blue); }
-.category-card h3 { margin: 12px 0 5px; font-size: 16px; letter-spacing: -.3px; }
-.category-card p { min-height: 32px; margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.category-card h3 { margin: 9px 0 4px; font-size: 15px; letter-spacing: -.3px; }
+.category-card p { min-height: 28px; margin: 0 0 8px; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .category-card span { color: var(--blue); font-size: 11px; font-weight: 850; }
 .product-card { min-width: 0; transition: transform .22s ease, box-shadow .22s ease; }
 .product-image-link { display: block; overflow: hidden; background: linear-gradient(135deg, #e6effa, #d9f2f5); }
@@ -610,7 +610,7 @@ html[data-theme="dark"] .notification-select-all, html[data-theme="dark"] .notif
 .subcategory-card small { display: flex; align-items: center; gap: 5px; color: #7a8491; font-size: 10px; }
 .subcategory-card small svg { transform: rotate(-90deg); }
 .category-card span { display: inline-flex; align-items: center; gap: 5px; }
-.category-card p { min-height: 32px; }
+.category-card p { min-height: 28px; }
 .dashboard-page { padding-top: 46px; padding-bottom: 70px; }
 .dashboard-welcome { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 30px 34px; border: 1px solid #e8e3d9; border-radius: 18px; background: linear-gradient(120deg, #fffefa 0%, #f4f1e9 100%); box-shadow: 0 10px 30px rgba(30,43,59,.05); }
 .dashboard-welcome h1 { margin: 7px 0 8px; color: #203d5d; font-size: clamp(29px, 4vw, 40px); letter-spacing: -1.5px; }
@@ -1904,10 +1904,26 @@ html[data-theme="dark"] .product-inquiry-form textarea {
 html[data-theme="dark"] .mode-toggle,
 html[data-theme="dark"] .language-menu summary,
 html[data-theme="dark"] .profile-menu > summary,
+html[data-theme="dark"] .mobile-menu > summary,
 html[data-theme="dark"] .product-cart-toggle {
   border-color: #282828;
   background: #000;
   color: #E8DED5;
+}
+html[data-theme="dark"] .nav nav a,
+html[data-theme="dark"] .nav-dropdown > summary,
+html[data-theme="dark"] .mobile-menu nav a,
+html[data-theme="dark"] .account-nav a.active,
+html[data-theme="dark"] .account-nav a:hover {
+  color: #E8DED5;
+}
+html[data-theme="dark"] .notification-link:hover,
+html[data-theme="dark"] .account-nav a.active,
+html[data-theme="dark"] .account-nav a:hover,
+html[data-theme="dark"] .admin-accordion-summary:hover,
+html[data-theme="dark"] .laptop-suggestion-option:hover,
+html[data-theme="dark"] .laptop-suggestion-option[aria-selected="true"] {
+  background: #111;
 }
 html[data-theme="dark"] .btn.secondary,
 html[data-theme="dark"] .nav-sell-link {
@@ -1933,10 +1949,25 @@ html[data-theme="dark"] .notice,
 html[data-theme="dark"] .status,
 html[data-theme="dark"] .notification-unread-label,
 html[data-theme="dark"] .auth-alert,
-html[data-theme="dark"] .password-toggle {
+html[data-theme="dark"] .password-toggle,
+html[data-theme="dark"] .admin-finance-highlight,
+html[data-theme="dark"] .commissioner-dashboard-section > .panel,
+html[data-theme="dark"] .commissioner-workspace .dashboard-welcome,
+html[data-theme="dark"] .notification-card.is-unread {
   border-color: #282828;
-  background: #111;
+  background: #000;
   color: #E8DED5;
+}
+html[data-theme="dark"] .admin-record-actions select,
+html[data-theme="dark"] .admin-expense-edit-form input,
+html[data-theme="dark"] .admin-transaction-edit-form input,
+html[data-theme="dark"] .password-strength-track {
+  border-color: #282828;
+  background: #000;
+  color: #F4F4F4;
+}
+html[data-theme="dark"] .admin-finance-highlight {
+  background: #000;
 }
 html[data-theme="dark"] .auth-form-wrap h1,
 html[data-theme="dark"] .auth-form .field label,
@@ -1952,15 +1983,31 @@ html[data-theme="dark"] .auth-form-wrap .google-btn {
   background: #000;
 }
 html[data-theme="dark"] .auth-switch a,
+html[data-theme="dark"] .auth-form a,
 html[data-theme="dark"] .auth-form .field input:focus,
-html[data-theme="dark"] .product-form-stepper button.is-current span {
+html[data-theme="dark"] .product-form-stepper button.is-current span,
+html[data-theme="dark"] .password-strength small,
+html[data-theme="dark"] .password-confirm-message {
   color: #D7C8BA;
 }
 html[data-theme="dark"] .auth-divider::before,
-html[data-theme="dark"] .auth-divider::after,
-html[data-theme="dark"] .footer-inner small {
+html[data-theme="dark"] .auth-divider::after {
   border-color: #222;
   background: #222;
+}
+html[data-theme="dark"] .footer-inner small {
+  border-color: #222;
+  background: transparent;
+  color: #D7C8BA;
+}
+html[data-theme="dark"] .product-cart-toggle[aria-pressed="true"] {
+  border-color: #503A35;
+  background: #000;
+  color: #E8DED5;
+}
+html[data-theme="dark"] .product-form-stepper button.is-current span {
+  border-color: #AC8968;
+  background: #865D36;
 }
 html[data-theme="dark"] .profile-editor-handoff p,
 html[data-theme="dark"] .product-phone-specs,
