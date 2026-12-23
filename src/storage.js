@@ -1,15 +1,48 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile, unlink } from "node:fs/promises";
+import { access, cp, mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 // Set WASAFI_STORAGE_ROOT to a persistent mount (for example, /data on Wasmer).
 const STORAGE_ROOT = path.resolve(process.env.WASAFI_STORAGE_ROOT || process.cwd());
+const LEGACY_UPLOADS_MARKER = path.join(STORAGE_ROOT, ".legacy-uploads-migrated");
 // Public images (products, avatars) are served through /media/... with checks.
 export const PUBLIC_MEDIA_ROOT = path.join(STORAGE_ROOT, "media_uploads");
 // Private files (seller verification photos) are only served to admins/owner.
 export const PRIVATE_ROOT = path.join(STORAGE_ROOT, "private_uploads");
 
 export const MIME_BY_EXT = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
+
+export async function migrateLegacyUploads() {
+  if (STORAGE_ROOT === path.resolve(process.cwd())) return false;
+
+  await mkdir(STORAGE_ROOT, { recursive: true });
+  try {
+    await access(LEGACY_UPLOADS_MARKER);
+    return false;
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+
+  const legacyRoot = process.cwd();
+  for (const directory of ["media_uploads", "private_uploads"]) {
+    try {
+      await cp(path.join(legacyRoot, directory), path.join(STORAGE_ROOT, directory), {
+        recursive: true,
+        force: false,
+        errorOnExist: false,
+      });
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
+
+  try {
+    await writeFile(LEGACY_UPLOADS_MARKER, "complete\n", { flag: "wx" });
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+  }
+  return true;
+}
 
 export function detectImage(buf) {
   if (buf.length > 12 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { ext: "jpg" };

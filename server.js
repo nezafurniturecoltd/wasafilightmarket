@@ -11,11 +11,14 @@ import dashboardRoutes from "./src/routes/dashboard.js";
 import notificationRoutes from "./src/routes/notifications.js";
 import adminRoutes from "./src/routes/admin.js";
 import reportRoutes from "./src/routes/report.js";
+import { migrateLegacyUploads } from "./src/storage.js";
 
 if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 32) {
   console.error("AUTH_SECRET must be set (at least 32 characters) in .env.local or .env");
   process.exit(1);
 }
+
+await migrateLegacyUploads();
 
 const app = express();
 app.disable("x-powered-by");

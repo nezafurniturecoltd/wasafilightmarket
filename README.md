@@ -36,9 +36,10 @@ only their relative paths. For Wasmer, create a persistent volume mounted at
 media and private seller-verification photos will then persist under that mount.
 
 Before switching an existing deployment to the volume, copy the current
-`media_uploads/` and `private_uploads/` directories into `/data/`, preserving
-their names and subdirectories. This keeps the existing database paths valid.
-Do not remove the tracked copies from Git until the migration is complete.
+`media_uploads/` and `private_uploads/` directories are copied into `/data/`
+on the first startup with the variable set, preserving their names and
+subdirectories. This keeps the existing database paths valid. The migration
+runs once and leaves existing files in Git until you verify the deployed images.
 Wasmer volume setup and access details:
 https://docs.wasmer.io/edge/learn/volumes
 
