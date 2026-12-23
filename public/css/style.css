@@ -945,8 +945,9 @@ html[data-theme="dark"] .profile-workspace-card h2 { color: #dce5ef; }
 .product-form-step-actions > span { color: var(--muted); font-size: 11px; }
 .product-form-final-actions { justify-content: space-between; }
 .product-listing-form .field { min-width: 0; }
-.product-listing-form .product-category-field, .product-listing-form .product-phone-imei { grid-column: 1 / -1; }
+.product-listing-form .product-category-field, .product-listing-form .product-phone-imei, .product-listing-form .product-laptop-model-field { grid-column: 1 / -1; }
 .product-phone-imei[hidden] { display: none; }
+.product-laptop-model-field[hidden] { display: none; }
 .product-private-notice, .product-photo-upload { grid-column: 1 / -1; }
 .product-category-field { padding: 15px; border: 1px solid #cfe3d3; border-radius: 12px; background: #f4faf5; }
 .product-category-field label { color: #205e40; font-weight: 850; }
@@ -956,6 +957,12 @@ html[data-theme="dark"] .profile-workspace-card h2 { color: #dce5ef; }
 .phone-lookup-status:empty { display: none; }
 .product-phone-specs { margin-top: 12px; padding: 13px 15px; border: 1px solid #d9e5d8; border-radius: 10px; background: #f7faf5; }
 .product-phone-specs[hidden] { display: none; }
+.laptop-specs-preview { margin-top: 12px; padding: 13px 15px; border: 1px solid #d9e5d8; border-radius: 10px; background: #f7faf5; }
+.laptop-specs-preview[hidden] { display: none; }
+.laptop-specs-preview strong { color: #203d5d; font-size: 11px; }
+.laptop-specs-preview pre { margin: 7px 0 0; color: #596779; font: inherit; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.laptop-lookup-status { min-height: 0; margin: 4px 0 0; color: #315d3d; font-size: 12px; line-height: 1.55; }
+.laptop-lookup-status:empty { display: none; }
 .product-phone-specs strong { color: #203d5d; font-size: 11px; }
 .product-phone-specs p { margin: 5px 0 0; color: #596779; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .product-listing-form .product-description-field { grid-column: 1 / -1; }
@@ -1149,6 +1156,9 @@ html[data-theme="dark"] .phone-lookup-status { color: #a8d9b5; }
 html[data-theme="dark"] .product-phone-specs { border-color: #3b5749; background: #102b25; }
 html[data-theme="dark"] .product-phone-specs strong { color: #dce5ef; }
 html[data-theme="dark"] .product-phone-specs p { color: #b0c3b8; }
+html[data-theme="dark"] .laptop-specs-preview { border-color: #3b5749; background: #102b25; }
+html[data-theme="dark"] .laptop-specs-preview strong { color: #dce5ef; }
+html[data-theme="dark"] .laptop-specs-preview pre { color: #b0c3b8; }
 html[data-theme="dark"] .photo-drop-zone,
 html[data-theme="dark"] .photo-upload-count,
 html[data-theme="dark"] .product-facts > div,

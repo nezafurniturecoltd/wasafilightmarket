@@ -64,6 +64,12 @@ to be imported into MySQL. Six- and seven-digit numeric TACs are padded to
 eight digits, malformed rows are skipped, and duplicate TACs use the last row.
 The entered full IMEI is checked but is not stored with the product.
 
+Laptop listings search the combined [`data/laptops_cleaned.csv`](./data/laptops_cleaned.csv)
+and [`data/laptops.csv`](./data/laptops.csv) catalogs. Selecting a model fills
+the product title and saves all available non-price source specifications in
+the listing description. Catalog prices are never used; the listing price is
+entered manually, and the laptop catalogs are not stored in MySQL.
+
 Administrators can create verified commissioner accounts with an initial password.
 Administrators record business expenses; commissioners can comment on those
 expenses and share separate expense ideas with the admin/commissioner team.

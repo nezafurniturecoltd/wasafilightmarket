@@ -12,6 +12,11 @@ import { insertNotification, notifyAdministrators } from "../notifications.js";
 import { completeInquirySale } from "../inquiry-sales.js";
 import { insertCommissionFee } from "../commission-fees.js";
 import { findPhoneByTac } from "../phone-catalog.js";
+import {
+  findLaptopModelById,
+  formatLaptopSpecifications,
+  searchLaptopModels,
+} from "../laptop-catalog.js";
 
 const router = Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -512,6 +517,7 @@ router.post("/dashboard/products/:id/edit", requireUser, requireListingAccount, 
 router.get("/dashboard/products/new", requireUser, requireListingAccount, wrap(async (req, res) => {
   const [cats] = await pool.execute("SELECT id, name, parent_id FROM categories WHERE is_active = 1 ORDER BY name");
   const smartphoneCategoryId = cats.find((category) => category.name === "Phones and smartphones")?.id || "";
+  const laptopCategoryId = cats.find((category) => category.name === "Laptops and computers")?.id || "";
   const categoryOptions = cats.filter((category) => !category.parent_id).map((parent) => html`<optgroup label="${parent.name}">
     <option value="${parent.id}">${parent.name} (all)</option>
     ${cats.filter((category) => category.parent_id === parent.id).map((subcategory) => html`<option value="${subcategory.id}">${subcategory.name}</option>`)}
@@ -531,16 +537,17 @@ router.get("/dashboard/products/new", requireUser, requireListingAccount, wrap(a
 </ol>
 ${error ? html`<div class="form-error product-form-error" role="alert">${error}</div>` : ""}
 <section class="product-form-step" data-form-step="1" aria-labelledby="product-step-one-title">
-<header class="product-form-step-heading"><span>STEP 1 OF 3</span><h2 id="product-step-one-title" tabindex="-1">Choose a category</h2><p>Start with the closest match. Smartphones need a quick IMEI check to identify the model.</p></header>
-<div class="field product-category-field"><label for="product-category">Category / subcategory</label><select id="product-category" name="category_id" required data-smartphone-category="${smartphoneCategoryId}"><option value="">Choose a category</option>${categoryOptions}</select></div>
+<header class="product-form-step-heading"><span>STEP 1 OF 3</span><h2 id="product-step-one-title" tabindex="-1">Choose a category</h2><p>Choose a laptop to search model specifications, or a smartphone to verify its IMEI.</p></header>
+<div class="field product-category-field"><label for="product-category">Category / subcategory</label><select id="product-category" name="category_id" required data-smartphone-category="${smartphoneCategoryId}" data-laptop-category="${laptopCategoryId}"><option value="">Choose a category</option>${categoryOptions}</select></div>
 <div class="field product-phone-imei" data-phone-imei-section hidden><label for="product-imei">Phone IMEI</label><div class="product-phone-imei-controls"><input id="product-imei" name="phone_imei" inputmode="numeric" autocomplete="off" pattern="[0-9]{15}" minlength="15" maxlength="15" aria-describedby="phone-imei-help"><button class="btn secondary" type="button" data-phone-lookup>Verify IMEI</button></div><small id="phone-imei-help" class="muted">Enter the 15-digit IMEI. We check its first 8 digits against the phone catalog. The full IMEI is not saved.</small><p class="phone-lookup-status" data-phone-lookup-status aria-live="polite"></p><div class="product-phone-specs" data-phone-specs hidden><strong>Detected phone specs</strong><p data-phone-specs-value></p></div></div>
+<div class="field product-laptop-model-field" data-laptop-model-section hidden><label for="laptop-model-search">Search laptop model</label><input id="laptop-model-search" type="search" list="laptop-model-suggestions" autocomplete="off" placeholder="Type a brand or model name" aria-describedby="laptop-model-help"><datalist id="laptop-model-suggestions"></datalist><input id="laptop-model-id" type="hidden" name="laptop_model_id"><small id="laptop-model-help" class="muted">Type at least two characters and choose a suggested model. Its non-price specifications are saved with the listing.</small><p class="laptop-lookup-status" data-laptop-lookup-status aria-live="polite"></p><div class="laptop-specs-preview" data-laptop-specs hidden><strong>Selected model specifications</strong><pre data-laptop-specs-value></pre></div></div>
 <div class="notice product-private-notice">Your listing is shared privately with verified commissioners and administrators. You choose who receives an offer. Once the selected commissioner accepts, editing is locked until the deal is completed or cancelled.</div>
 <div class="product-form-step-actions"><span>Choose a category to continue.</span><button class="btn" type="button" data-step-next="1">Continue to details</button></div>
 </section>
 <section class="product-form-step" data-form-step="2" aria-labelledby="product-step-two-title" hidden>
 <header class="product-form-step-heading"><span>STEP 2 OF 3</span><h2 id="product-step-two-title" tabindex="-1">Add product details</h2><p>Enter clear, accurate information so commissioners can assess the listing.</p></header>
 <div class="field" data-product-title-field><label for="product-title" data-product-title-label>Product title</label><input id="product-title" name="title" required maxlength="140"></div>
-<div class="field product-description-field"><label for="product-description">Description</label><textarea id="product-description" name="description" required></textarea></div>
+<div class="field product-description-field"><label for="product-description" data-product-description-label>Description</label><textarea id="product-description" name="description" required></textarea></div>
 <div class="field"><label for="product-location">Location</label><input id="product-location" name="location" required maxlength="150"></div>
 <div class="field"><label for="product-price">Price (RWF)</label><input id="product-price" name="price" type="number" min="0" step="1" required></div>
 <div class="field"><label for="product-condition">Condition</label><select id="product-condition" name="condition" required><option value="used">Used</option><option value="new">New</option><option value="refurbished">Refurbished</option><option value="not_applicable">Not applicable</option></select></div>
@@ -560,6 +567,23 @@ ${error ? html`<div class="form-error product-form-error" role="alert">${error}<
 </section></form></main>`,
   });
 }));
+
+router.get("/dashboard/products/laptop-suggestions", requireUser, requireListingAccount, (req, res) => {
+  res.set("Cache-Control", "no-store");
+  return res.json({ suggestions: searchLaptopModels(qs(req.query.q)) });
+});
+
+router.get("/dashboard/products/laptop-model/:id", requireUser, requireListingAccount, (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const model = findLaptopModelById(req.params.id);
+  if (!model) return res.status(404).json({ found: false, message: "Choose a laptop from the suggestions." });
+  return res.json({
+    found: true,
+    id: model.id,
+    name: model.name,
+    specifications: formatLaptopSpecifications(model),
+  });
+});
 
 router.post("/dashboard/products/phone-lookup", requireUser, requireListingAccount, wrap(async (req, res) => {
   const categoryId = qs(req.body.category_id);
@@ -604,7 +628,7 @@ router.post("/dashboard/products/new", requireUser, requireListingAccount, uploa
   const price = Number(req.body.price);
   const files = (req.files || []).filter((f) => f.size > 0);
 
-  if (!description || description.length > 5000 || !location || location.length > 150 || !categoryId ||
+  if (!location || location.length > 150 || !categoryId ||
       !CONDITIONS.includes(condition) || !Number.isFinite(price) || price < 0 || price > 999999999999) {
     return back("Please check the form");
   }
@@ -612,16 +636,29 @@ router.post("/dashboard/products/new", requireUser, requireListingAccount, uploa
   const [cat] = await pool.execute("SELECT id, name FROM categories WHERE id = ? AND is_active = 1 LIMIT 1", [categoryId]);
   if (!cat.length) return back("Please choose a valid category");
   const isSmartphone = cat[0].name === "Phones and smartphones";
-  if (isSmartphone) {
+  const isLaptop = cat[0].name === "Laptops and computers";
+  if (isLaptop) {
+    const model = findLaptopModelById(qs(req.body.laptop_model_id));
+    if (!model) return back("Choose a laptop from the suggestions.");
+    title = model.name;
+    description = [
+      formatLaptopSpecifications(model),
+      description ? `Seller notes:\n${description}` : "",
+    ].filter(Boolean).join("\n\n");
+    if (title.length > 160) return back("The selected laptop name is too long to save");
+  } else if (isSmartphone) {
+    if (!description) return back("Please enter a product description");
     if (!isValidImei(phoneImei)) return back("Enter a valid 15-digit phone IMEI");
     const device = findPhoneByTac(phoneImei.slice(0, 8));
     if (!device) return back("Phone model not found in our catalog. Please arrange an offline sale.");
     title = phoneListingTitle(device.brand, device.model_details);
     description = `${description}\n\nVerified phone model: ${device.brand}. ${device.model_details} (TAC ${phoneImei.slice(0, 8)}).`;
     if (description.length > 5000) return back("Phone details and description are too long");
-  } else if (!title || title.length > 160) {
-    return back("Please enter a valid product title");
+  } else {
+    if (!description || description.length > 5000) return back("Please enter a valid product description");
+    if (!title || title.length > 160) return back("Please enter a valid product title");
   }
+  if (description.length > 5000) return back("Laptop specifications and listing notes are too long");
   if (files.length > 6 || (!isSmartphone && files.length < 1)) {
     return back(isSmartphone ? "Select no more than 6 photos" : "Select between 1 and 6 photos");
   }

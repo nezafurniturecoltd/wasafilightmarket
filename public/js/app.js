@@ -26,7 +26,14 @@
   // ---- Verify smartphone IMEIs against the server-side TAC catalog ----
   var productCategory = document.getElementById("product-category");
   var phoneSection = document.querySelector("[data-phone-imei-section]");
-  if (productCategory && phoneSection) {
+  var laptopSection = document.querySelector("[data-laptop-model-section]");
+  var laptopModelSearch = document.getElementById("laptop-model-search");
+  var laptopModelIdInput = document.getElementById("laptop-model-id");
+  var laptopSuggestions = document.getElementById("laptop-model-suggestions");
+  var laptopLookupStatus = document.querySelector("[data-laptop-lookup-status]");
+  var laptopSpecs = document.querySelector("[data-laptop-specs]");
+  var laptopSpecsValue = document.querySelector("[data-laptop-specs-value]");
+  if (productCategory && phoneSection && laptopSection) {
     var imeiInput = document.getElementById("product-imei");
     var phoneLookupButton = document.querySelector("[data-phone-lookup]");
     var phoneLookupStatus = document.querySelector("[data-phone-lookup-status]");
@@ -37,16 +44,31 @@
     var productPhotoInput = document.getElementById("product-images");
     var phonePhotoNote = document.querySelector("[data-phone-photo-note]");
     var productSubmit = document.querySelector("[data-product-submit]");
+    var productDescription = document.getElementById("product-description");
+    var productDescriptionLabel = document.querySelector("[data-product-description-label]");
     var smartphoneCategoryId = productCategory.dataset.smartphoneCategory;
+    var laptopCategoryId = productCategory.dataset.laptopCategory;
     var phoneVerified = false;
+    var selectedLaptopName = "";
+    var laptopSearchTimer = null;
+    var laptopSuggestionsRequest = 0;
+    var laptopDetailsRequest = 0;
+
+    function syncProductTitleMode() {
+      var phoneMode = Boolean(smartphoneCategoryId) && productCategory.value === smartphoneCategoryId;
+      var laptopMode = Boolean(laptopCategoryId) && productCategory.value === laptopCategoryId;
+      productTitle.readOnly = phoneMode || laptopMode;
+      productTitleLabel.textContent = phoneMode
+        ? "Detected phone name / model"
+        : laptopMode ? "Selected laptop model" : "Product title";
+    }
 
     function setPhoneMode() {
       var phoneMode = Boolean(smartphoneCategoryId) && productCategory.value === smartphoneCategoryId;
       phoneSection.hidden = !phoneMode;
       phonePhotoNote.hidden = !phoneMode;
       imeiInput.required = phoneMode;
-      productTitle.readOnly = phoneMode;
-      productTitleLabel.textContent = phoneMode ? "Detected phone name / model" : "Product title";
+      syncProductTitleMode();
       if (!phoneMode) {
         phoneVerified = false;
         productTitle.value = "";
@@ -62,7 +84,112 @@
       }
     }
 
+    function clearLaptopSelection() {
+      laptopModelIdInput.value = "";
+      laptopSpecs.hidden = true;
+      laptopSpecsValue.textContent = "";
+      if (selectedLaptopName && productTitle.value === selectedLaptopName) productTitle.value = "";
+      selectedLaptopName = "";
+      laptopLookupStatus.textContent = "";
+      laptopModelSearch.value = "";
+      laptopSuggestions.replaceChildren();
+    }
+
+    function setLaptopMode() {
+      var laptopMode = Boolean(laptopCategoryId) && productCategory.value === laptopCategoryId;
+      laptopSection.hidden = !laptopMode;
+      productDescription.required = !laptopMode;
+      productDescriptionLabel.textContent = laptopMode ? "Additional listing notes (optional)" : "Description";
+      syncProductTitleMode();
+      laptopSuggestionsRequest += 1;
+      laptopDetailsRequest += 1;
+      clearTimeout(laptopSearchTimer);
+      if (!laptopMode) clearLaptopSelection();
+    }
+
+    laptopModelSearch.addEventListener("input", function () {
+      var query = laptopModelSearch.value.trim();
+      laptopModelIdInput.value = "";
+      laptopSpecs.hidden = true;
+      laptopSpecsValue.textContent = "";
+      laptopDetailsRequest += 1;
+      if (selectedLaptopName && productTitle.value === selectedLaptopName) productTitle.value = "";
+      selectedLaptopName = "";
+      laptopSuggestionsRequest += 1;
+      var requestId = laptopSuggestionsRequest;
+      clearTimeout(laptopSearchTimer);
+      if (query.length < 2) {
+        laptopSuggestions.replaceChildren();
+        laptopLookupStatus.textContent = query ? "Type at least two characters to search." : "";
+        return;
+      }
+      laptopLookupStatus.textContent = "Searching laptop models...";
+      laptopSearchTimer = setTimeout(async function () {
+        try {
+          var response = await fetch("/dashboard/products/laptop-suggestions?q=" + encodeURIComponent(query), {
+            headers: { Accept: "application/json" },
+            credentials: "same-origin",
+          });
+          var result = await response.json();
+          if (requestId !== laptopSuggestionsRequest) return;
+          if (!response.ok) throw new Error(result.message || "Laptop search failed.");
+          laptopSuggestions.replaceChildren();
+          (result.suggestions || []).forEach(function (item) {
+            var option = document.createElement("option");
+            option.value = item.suggestion;
+            option.dataset.modelId = item.id;
+            laptopSuggestions.append(option);
+          });
+          laptopLookupStatus.textContent = laptopSuggestions.options.length
+            ? "Choose a model from the suggestions."
+            : "No laptop models match that search.";
+        } catch {
+          if (requestId === laptopSuggestionsRequest) {
+            laptopLookupStatus.textContent = "Laptop suggestions are unavailable. Please try again.";
+          }
+        }
+      }, 180);
+    });
+
+    laptopModelSearch.addEventListener("change", async function () {
+      var option = Array.from(laptopSuggestions.options).find(function (item) {
+        return item.value === laptopModelSearch.value;
+      });
+      if (!option) {
+        laptopModelIdInput.value = "";
+        laptopLookupStatus.textContent = "Choose a laptop model from the suggestions.";
+        return;
+      }
+      laptopSuggestionsRequest += 1;
+      clearTimeout(laptopSearchTimer);
+      laptopDetailsRequest += 1;
+      var requestId = laptopDetailsRequest;
+      laptopLookupStatus.textContent = "Loading laptop specifications...";
+      try {
+        var response = await fetch("/dashboard/products/laptop-model/" + encodeURIComponent(option.dataset.modelId), {
+          headers: { Accept: "application/json" },
+          credentials: "same-origin",
+        });
+        var result = await response.json();
+        if (requestId !== laptopDetailsRequest) return;
+        if (!response.ok || !result.found) throw new Error(result.message || "Laptop model not found.");
+        laptopModelIdInput.value = result.id;
+        selectedLaptopName = result.name;
+        productTitle.value = result.name;
+        productDescription.value = "";
+        laptopSpecsValue.textContent = result.specifications;
+        laptopSpecs.hidden = false;
+        laptopLookupStatus.textContent = "Laptop specifications loaded. Enter the listing price separately.";
+      } catch {
+        if (requestId === laptopDetailsRequest) {
+          laptopModelIdInput.value = "";
+          laptopLookupStatus.textContent = "Could not load laptop specifications. Please choose another suggestion.";
+        }
+      }
+    });
+
     productCategory.addEventListener("change", setPhoneMode);
+    productCategory.addEventListener("change", setLaptopMode);
     imeiInput.addEventListener("input", function () {
       phoneVerified = false;
       productTitle.value = "";
@@ -121,6 +248,7 @@
     });
 
     setPhoneMode();
+    setLaptopMode();
   }
 
   // ---- Guided product listing steps ----
@@ -142,6 +270,12 @@
         if (requiresPhoneCheck && !phoneVerified) {
           phoneLookupStatus.textContent = "Verify this phone's IMEI before continuing.";
           imeiInput.focus();
+          return false;
+        }
+        var requiresLaptopModel = productCategory.value === productCategory.dataset.laptopCategory;
+        if (requiresLaptopModel && !laptopModelIdInput.value) {
+          laptopLookupStatus.textContent = "Choose a laptop model from the suggestions.";
+          laptopModelSearch.focus();
           return false;
         }
         return true;
@@ -216,6 +350,13 @@
           showFormStep(1);
           phoneLookupStatus.textContent = "Verify this phone's IMEI before publishing.";
           imeiInput.focus();
+          return;
+        }
+        if (Number(step.dataset.formStep) === 1 && productCategory.value === productCategory.dataset.laptopCategory && !laptopModelIdInput.value) {
+          event.preventDefault();
+          showFormStep(1);
+          laptopLookupStatus.textContent = "Choose a laptop model from the suggestions.";
+          laptopModelSearch.focus();
           return;
         }
       }
