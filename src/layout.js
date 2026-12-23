@@ -21,7 +21,7 @@ function header(user) {
   return html`<header class="site-header">
   <div class="container nav">
     <a href="/" class="brand" aria-label="WasaFi Light Market home">
-      <span class="brand-mark" aria-hidden="true">W</span>
+      <img class="brand-mark" src="/WSL%20Green%20Gold%20Market%20Logo.png" alt="" width="42" height="42">
       <span>WasaFi <b>Light Market</b></span>
     </a>
     <nav aria-label="Main navigation">
@@ -173,7 +173,9 @@ export function sendPage(res, req, { title, body, status = 200, description }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${fullTitle}</title>
 <meta name="description" content="${desc}">
-<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/WSL%20Green%20Gold%20Market%20Logo.png" type="image/png">
+<link rel="shortcut icon" href="/WSL%20Green%20Gold%20Market%20Logo.png" type="image/png">
+<link rel="apple-touch-icon" href="/WSL%20Green%20Gold%20Market%20Logo.png">
 <link rel="stylesheet" href="/css/style.css">
 <script src="/js/app.js" defer></script>
 </head>

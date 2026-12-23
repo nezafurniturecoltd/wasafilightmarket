@@ -47,7 +47,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .nav { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 26px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; white-space: nowrap; font-size: 17px; font-weight: 800; letter-spacing: -.45px; }
 .brand b { color: #55d7e5; }
-.brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: white; background: linear-gradient(145deg, #2585ff, #1454c8); box-shadow: 0 7px 18px #126bff55; font-size: 23px; font-weight: 900; }
+.brand-mark { width: 42px; height: 42px; display: block; object-fit: cover; border-radius: 13px; box-shadow: 0 7px 18px #126bff55; }
 .nav nav { display: flex; align-items: center; gap: clamp(12px, 2vw, 25px); color: #d0dceb; font-size: 13px; font-weight: 600; }
 .nav nav a, .footer a { transition: color .2s ease; }
 .nav nav a:hover, .footer a:hover { color: #55d7e5; }
@@ -1412,10 +1412,10 @@ body { background: var(--canvas); color: var(--ink); }
 }
 .auth-story-brand b { color: #d7edbb; }
 .auth-story-mark {
-  display: grid;
+  display: block;
   width: 43px;
   height: 43px;
-  place-items: center;
+  object-fit: cover;
   border: 1px solid rgba(255,255,255,.24);
   border-radius: 14px;
   background: #f0d7a3;
