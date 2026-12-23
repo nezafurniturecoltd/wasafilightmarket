@@ -5,7 +5,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import pool, { isDuplicateEntry } from "../db.js";
 import { SITE_URL, IS_PROD } from "../config.js";
 import { createSession, destroySession } from "../auth.js";
-import { html, raw } from "../html.js";
+import { html, icons, raw } from "../html.js";
 import { sendPage } from "../layout.js";
 import { isStrongPassword } from "../passwords.js";
 
@@ -81,10 +81,13 @@ router.get("/login", (req, res) => {
 <div class="auth-story-main"><span class="auth-story-kicker">RWANDA'S LOCAL MARKETPLACE</span>
 <h2>Find good things.<br><span>Meet good people.</span></h2>
 <p>Discover trusted local products and connect directly with people across Rwanda.</p>
-<div class="auth-story-benefits"><div><span>01</span><strong>Explore local listings</strong></div><div><span>02</span><strong>Connect with confidence</strong></div></div></div>
+<div class="auth-story-categories" aria-label="Marketplace categories">
+<div>${icons.house(19)}<span>Houses</span></div><div>${icons.car(19)}<span>Vehicles</span></div><div>${icons.smartphone(19)}<span>Phones</span></div><div>${icons.speaker(19)}<span>Speakers</span></div><div>${icons.laptop(19)}<span>Computers</span></div>
+</div></div>
 <div class="auth-story-foot"><span class="auth-story-spark">✦</span> Local discovery, made simple.</div>
 </aside>
 <section class="auth-panel"><div class="auth-form-wrap">
+<a class="auth-form-brand" href="/" aria-label="WasaFi Light Market home"><img src="/logo/wasafi-shop-icon.svg" alt="" width="46" height="46"><span>WasaFi <b>Light Market</b></span></a>
 <span class="auth-form-kicker">MEMBER ACCESS</span><h1>Welcome back</h1><p class="auth-form-intro">Sign in to your WasaFi account and pick up where you left off.</p>
 ${qs(req.query.message) ? html`<div class="notice auth-alert" role="status">${qs(req.query.message)}</div>` : ""}
 ${qs(req.query.error) ? html`<div class="notice auth-alert" role="alert">${qs(req.query.error)}</div>` : ""}
@@ -137,10 +140,13 @@ router.get("/register", (req, res) => {
 <div class="auth-story-main"><span class="auth-story-kicker">A MARKETPLACE THAT FEELS LOCAL</span>
 <h2>Your next great find<br><span>is closer than you think.</span></h2>
 <p>Create an account to browse, buy, and list products with a community built around local connections.</p>
-<div class="auth-story-benefits"><div><span>01</span><strong>Discover products across Rwanda</strong></div><div><span>02</span><strong>Manage listings in one place</strong></div></div></div>
+<div class="auth-story-categories" aria-label="Marketplace categories">
+<div>${icons.house(19)}<span>Houses</span></div><div>${icons.car(19)}<span>Vehicles</span></div><div>${icons.smartphone(19)}<span>Phones</span></div><div>${icons.speaker(19)}<span>Speakers</span></div><div>${icons.laptop(19)}<span>Computers</span></div>
+</div></div>
 <div class="auth-story-foot"><span class="auth-story-spark">✦</span> Simple, local, and made for you.</div>
 </aside>
 <section class="auth-panel"><div class="auth-form-wrap">
+<a class="auth-form-brand" href="/" aria-label="WasaFi Light Market home"><img src="/logo/wasafi-shop-icon.svg" alt="" width="46" height="46"><span>WasaFi <b>Light Market</b></span></a>
 <span class="auth-form-kicker">GET STARTED</span><h1>Create your account</h1>
 <p class="auth-form-intro">Join WasaFi to explore the marketplace and manage your products.</p>
 ${qs(req.query.error) ? html`<div class="notice auth-alert" role="alert">${qs(req.query.error)}</div>` : ""}
