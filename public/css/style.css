@@ -946,6 +946,7 @@ html[data-theme="dark"] .profile-workspace-card h2 { color: #dce5ef; }
 .product-form-final-actions { justify-content: space-between; }
 .product-listing-form .field { min-width: 0; }
 .product-listing-form .product-category-field, .product-listing-form .product-phone-imei { grid-column: 1 / -1; }
+.product-phone-imei[hidden] { display: none; }
 .product-private-notice, .product-photo-upload { grid-column: 1 / -1; }
 .product-category-field { padding: 15px; border: 1px solid #cfe3d3; border-radius: 12px; background: #f4faf5; }
 .product-category-field label { color: #205e40; font-weight: 850; }
