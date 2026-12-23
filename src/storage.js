@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { access, cp, mkdir, unlink, writeFile } from "node:fs/promises";
+import { access, cp, mkdir, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 // Set WASAFI_STORAGE_ROOT to a persistent mount (for example, /data on Wasmer).
@@ -59,6 +59,17 @@ export function resolveInside(root, relativePath) {
   const base = path.resolve(root);
   const abs = path.resolve(base, ...parts);
   return abs.startsWith(base + path.sep) ? abs : null;
+}
+
+export async function imageFileExists(root, relativePath) {
+  const abs = resolveInside(root, relativePath);
+  if (!abs) return false;
+  try {
+    return (await stat(abs)).isFile();
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
 }
 
 /** Checks the real file signature (not the browser-supplied type) then saves. */

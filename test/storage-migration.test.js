@@ -3,6 +3,21 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { imageFileExists } from "../src/storage.js";
+
+test("image availability reports existing files and ignores missing or invalid paths", async () => {
+  const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), "wasafi-storage-files-"));
+  try {
+    await mkdir(path.join(temporaryRoot, "products"), { recursive: true });
+    await writeFile(path.join(temporaryRoot, "products", "photo.jpg"), "photo");
+
+    assert.equal(await imageFileExists(temporaryRoot, "products/photo.jpg"), true);
+    assert.equal(await imageFileExists(temporaryRoot, "products/missing.jpg"), false);
+    assert.equal(await imageFileExists(temporaryRoot, "../outside.jpg"), false);
+  } finally {
+    await rm(temporaryRoot, { recursive: true, force: true });
+  }
+});
 
 test("legacy uploads migrate once into a configured persistent root", async () => {
   const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), "wasafi-storage-"));

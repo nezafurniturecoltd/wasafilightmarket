@@ -7,7 +7,7 @@ import { sendPage } from "../layout.js";
 import { requireUser, requireSeller, destroySession } from "../auth.js";
 import { UUID_RE } from "../constants.js";
 import { memory, upload } from "../uploads.js";
-import { mediaUrl, saveImage, deleteFile, PUBLIC_MEDIA_ROOT, PRIVATE_ROOT } from "../storage.js";
+import { mediaUrl, saveImage, deleteFile, imageFileExists, PUBLIC_MEDIA_ROOT, PRIVATE_ROOT } from "../storage.js";
 import { insertNotification, notifyAdministrators } from "../notifications.js";
 import { completeInquirySale } from "../inquiry-sales.js";
 import { insertCommissionFee } from "../commission-fees.js";
@@ -459,12 +459,21 @@ router.get("/dashboard/products/:id/edit", requireUser, requireListingAccount, w
     upload_failed: "Photo upload failed. Try up to 6 photos, each 5 MB or smaller.",
   };
   const imageErrorMessage = Object.hasOwn(imageErrors, error) ? imageErrors[error] : "";
+  const message = qs(req.query.message);
+  const removedCount = Number(qs(req.query.removed));
+  const imageStatusMessage = message === "photos_added"
+    ? "Photos added to this listing."
+    : message === "missing_photos_removed"
+      ? Number.isSafeInteger(removedCount) && removedCount > 0
+        ? `Removed ${removedCount} missing photo entr${removedCount === 1 ? "y" : "ies"}.`
+        : "No missing photos were found."
+      : "";
   sendPage(res, req, {
     title: "Edit product",
     body: html`<div class="container page-top"><form action="/dashboard/products/${product.id}/edit" method="post" class="form-card"><h1>Edit product listing</h1>
 ${error === "invalid" ? html`<div class="form-error" role="alert">Check the listing details and try again.</div>` : ""}
 ${imageErrorMessage ? html`<div class="form-error" role="alert">${imageErrorMessage}</div>` : ""}
-${qs(req.query.message) === "photos_added" ? html`<div class="notice" role="status">Photos added to this listing.</div>` : ""}
+${imageStatusMessage ? html`<div class="notice" role="status">${imageStatusMessage}</div>` : ""}
 <div class="field"><label for="edit-title">Product title</label><input id="edit-title" name="title" value="${product.title}" required maxlength="160"></div>
 <div class="field"><label for="edit-description">Description</label><textarea id="edit-description" name="description" required maxlength="5000">${product.description}</textarea></div>
 <div class="field"><label for="edit-location">Location</label><input id="edit-location" name="location" value="${product.location || ""}" required maxlength="150"></div>
@@ -478,6 +487,12 @@ ${imageCount < 6 ? html`<section class="form-card" aria-labelledby="add-product-
 <div class="field"><label for="additional-product-images">Choose more photos</label><input id="additional-product-images" name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple required></div>
 <p class="muted">JPEG, PNG or WebP; up to 5 MB per photo. You can add ${6 - imageCount} more.</p>
 <button class="btn" type="submit">Add photos</button></form></section>` : ""}
+${imageCount > 0 ? html`<section class="form-card" aria-labelledby="remove-missing-photos-title">
+<h2 id="remove-missing-photos-title">Repair missing photos</h2>
+<p class="muted">Remove photo entries whose files are missing from storage. Working photos will be kept.</p>
+<form action="/dashboard/products/${product.id}/images/remove-missing" method="post">
+<button class="btn secondary" type="submit">Remove missing photos</button>
+</form></section>` : ""}
 </div>`,
   });
 }));
@@ -618,6 +633,66 @@ router.post(
     res.redirect(`${editPath}?message=photos_added`);
   })
 );
+
+router.post("/dashboard/products/:id/images/remove-missing", requireUser, requireListingAccount, wrap(async (req, res) => {
+  const productId = req.params.id;
+  const editPath = `/dashboard/products/${encodeURIComponent(productId)}/edit`;
+  if (!UUID_RE.test(productId) || !["buyer", "seller"].includes(req.user.role)) return notFoundPage(req, res);
+
+  const connection = await pool.getConnection();
+  let removedCount = 0;
+  try {
+    await connection.beginTransaction();
+    const [products] = await connection.execute(
+      "SELECT id, status FROM products WHERE id = ? AND seller_id = ? FOR UPDATE",
+      [productId, req.user.id]
+    );
+    const product = products[0];
+    const canEdit = req.user.role === "buyer"
+      ? product?.status === "pending_approval"
+      : ["available", "suspended"].includes(product?.status);
+    if (!canEdit) {
+      await connection.rollback();
+      return notFoundPage(req, res);
+    }
+    if (req.user.role === "buyer") {
+      const [locked] = await connection.execute(
+        "SELECT id FROM client_product_deals WHERE product_id = ? AND status = 'accepted' LIMIT 1 FOR UPDATE",
+        [productId]
+      );
+      if (locked.length) {
+        await connection.rollback();
+        return res.redirect(`/products/${productId}`);
+      }
+    }
+
+    const [images] = await connection.execute(
+      "SELECT id, storage_path FROM product_images WHERE product_id = ? ORDER BY sort_order ASC",
+      [productId]
+    );
+    const missingImages = [];
+    for (const image of images) {
+      const storagePath = String(image.storage_path || "");
+      if (/^https?:\/\//i.test(storagePath) || storagePath.startsWith("/")) continue;
+      if (!(await imageFileExists(PUBLIC_MEDIA_ROOT, image.storage_path))) missingImages.push(image.id);
+    }
+    for (const imageId of missingImages) {
+      await connection.execute(
+        "DELETE FROM product_images WHERE id = ? AND product_id = ?",
+        [imageId, productId]
+      );
+    }
+    removedCount = missingImages.length;
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback().catch(() => {});
+    throw error;
+  } finally {
+    connection.release();
+  }
+
+  res.redirect(`${editPath}?message=missing_photos_removed&removed=${removedCount}`);
+}));
 
 // ---------- New product ----------
 router.get("/dashboard/products/new", requireUser, requireListingAccount, wrap(async (req, res) => {
