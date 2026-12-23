@@ -1913,9 +1913,36 @@ html[data-theme="dark"] .product-cart-toggle {
 html[data-theme="dark"] .nav nav a,
 html[data-theme="dark"] .nav-dropdown > summary,
 html[data-theme="dark"] .mobile-menu nav a,
+html[data-theme="dark"] .account-nav a,
 html[data-theme="dark"] .account-nav a.active,
 html[data-theme="dark"] .account-nav a:hover {
   color: #E8DED5;
+}
+html[data-theme="dark"] .nav nav a:hover,
+html[data-theme="dark"] .footer a:hover,
+html[data-theme="dark"] .section-link,
+html[data-theme="dark"] .eyebrow,
+html[data-theme="dark"] .category-card svg,
+html[data-theme="dark"] .category-card span,
+html[data-theme="dark"] .product-info h3 a:hover,
+html[data-theme="dark"] .subcategory-card > span,
+html[data-theme="dark"] .rating-display,
+html[data-theme="dark"] .dashboard-tile-link,
+html[data-theme="dark"] .category-dropdown-heading > a,
+html[data-theme="dark"] .category-menu-more,
+html[data-theme="dark"] .product-placeholder {
+  color: #D7C8BA;
+}
+html[data-theme="dark"] .price,
+html[data-theme="dark"] .product-detail-info h2,
+html[data-theme="dark"] .product-price-block h2 {
+  color: #F4F4F4;
+}
+html[data-theme="dark"] .product-card-phone-specs {
+  color: #C6B4A3;
+}
+html[data-theme="dark"] .product-card-phone-specs strong {
+  color: #D7C8BA;
 }
 html[data-theme="dark"] .notification-link:hover,
 html[data-theme="dark"] .account-nav a.active,
@@ -1947,9 +1974,11 @@ html[data-theme="dark"] .mobile-menu nav a:hover {
 }
 html[data-theme="dark"] .notice,
 html[data-theme="dark"] .status,
+html[data-theme="dark"] .product-detail-status,
 html[data-theme="dark"] .notification-unread-label,
 html[data-theme="dark"] .auth-alert,
 html[data-theme="dark"] .password-toggle,
+html[data-theme="dark"] .photo-drop-zone,
 html[data-theme="dark"] .admin-finance-highlight,
 html[data-theme="dark"] .commissioner-dashboard-section > .panel,
 html[data-theme="dark"] .commissioner-workspace .dashboard-welcome,
@@ -1968,6 +1997,11 @@ html[data-theme="dark"] .password-strength-track {
 }
 html[data-theme="dark"] .admin-finance-highlight {
   background: #000;
+}
+html[data-theme="dark"] .photo-drop-zone {
+  border-color: #282828;
+  background: #000;
+  color: #E8DED5;
 }
 html[data-theme="dark"] .auth-form-wrap h1,
 html[data-theme="dark"] .auth-form .field label,
