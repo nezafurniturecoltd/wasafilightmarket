@@ -47,9 +47,12 @@ async function loadPhoneCatalog() {
   return catalog;
 }
 
-const phoneCatalog = await loadPhoneCatalog();
+let phoneCatalogPromise;
 
-export function findPhoneByTac(value) {
+export async function findPhoneByTac(value) {
   const tac = normalizeTac(value);
-  return tac ? phoneCatalog.get(tac) ?? null : null;
+  if (!tac) return null;
+  phoneCatalogPromise ??= loadPhoneCatalog();
+  const phoneCatalog = await phoneCatalogPromise;
+  return phoneCatalog.get(tac) ?? null;
 }

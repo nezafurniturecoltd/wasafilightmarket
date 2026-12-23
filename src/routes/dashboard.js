@@ -792,7 +792,7 @@ router.post("/dashboard/products/phone-lookup", requireUser, requireListingAccou
   );
   if (!categories.length) return res.status(400).json({ found: false, message: "Choose Phones and smartphones first." });
 
-  const device = findPhoneByTac(imei.slice(0, 8));
+  const device = await findPhoneByTac(imei.slice(0, 8));
   if (!device) {
     return res.status(404).json({
       found: false,
@@ -843,7 +843,7 @@ router.post("/dashboard/products/new", requireUser, requireListingAccount, uploa
   } else if (isSmartphone) {
     if (!description) return back("Please enter a product description");
     if (!isValidImei(phoneImei)) return back("Enter a valid 15-digit phone IMEI");
-    const device = findPhoneByTac(phoneImei.slice(0, 8));
+    const device = await findPhoneByTac(phoneImei.slice(0, 8));
     if (!device) return back("Phone model not found in our catalog. Please arrange an offline sale.");
     title = phoneListingTitle(device.brand, device.model_details);
     description = `${description}\n\nVerified phone model: ${device.brand}. ${device.model_details} (TAC ${phoneImei.slice(0, 8)}).`;
