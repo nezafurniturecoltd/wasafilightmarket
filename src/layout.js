@@ -157,7 +157,7 @@ function footer() {
       <a href="/report">Report a problem</a>
       <a href="/register">Join WasaFi</a>
     </div>
-    <small><span style="display:inline-block;vertical-align:-2px;margin-right:6px">${icons.shield(14)}</span> © ${new Date().getFullYear()} WasaFi Light Market. Verify important details before every transaction.</small>
+    <small><span style="display:inline-block;vertical-align:-2px;margin-right:6px">${icons.shield(14)}</span> <span data-i18n="copyright">Copyright</span> © ${new Date().getFullYear()} WasaFi Light Market. <span data-i18n="rightsReserved">All rights reserved.</span> <span data-i18n="developedBy">Developed by</span> VENDOR TECH UB<sup>™</sup>. <span>Verify important details before every transaction.</span></small>
   </div>
 </footer>`;
 }

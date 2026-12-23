@@ -478,9 +478,9 @@
   }
 
   var translations = {
-    en: { buy: "Buy", sell: "Sell", members: "Commissioners", categories: "Categories", marketplace: "Marketplace", sold: "Sold items", how: "How it works", about: "About", signin: "Sign in" },
-    rw: { buy: "Gura", sell: "Gurisha", members: "Abakomiseri", categories: "Ibyiciro", marketplace: "Isoko", sold: "Ibicuruzwa byagurishijwe", how: "Uko bikora", about: "Ibyerekeye", signin: "Injira" },
-    fr: { buy: "Acheter", sell: "Vendre", members: "Commissaires", categories: "Catégories", marketplace: "Marché", sold: "Articles vendus", how: "Comment ça marche", about: "À propos", signin: "Se connecter" }
+    en: { buy: "Buy", sell: "Sell", members: "Commissioners", categories: "Categories", marketplace: "Marketplace", sold: "Sold items", how: "How it works", about: "About", signin: "Sign in", copyright: "Copyright", rightsReserved: "All rights reserved.", developedBy: "Developed by" },
+    rw: { buy: "Gura", sell: "Gurisha", members: "Abakomiseri", categories: "Ibyiciro", marketplace: "Isoko", sold: "Ibicuruzwa byagurishijwe", how: "Uko bikora", about: "Ibyerekeye", signin: "Injira", copyright: "Uburenganzira bw'umwanditsi", rightsReserved: "Uburenganzira bwose burasigasirwa.", developedBy: "Byakozwe na" },
+    fr: { buy: "Acheter", sell: "Vendre", members: "Commissaires", categories: "Catégories", marketplace: "Marché", sold: "Articles vendus", how: "Comment ça marche", about: "À propos", signin: "Se connecter", copyright: "Droits d’auteur", rightsReserved: "Tous droits réservés.", developedBy: "Développé par" }
   };
   var pageCopy = {
     "RWANDA'S DIGITAL MARKETPLACE": ["ISOKO RY'UBUCURUZI RYO MU RWANDA", "LE MARCHÉ NUMÉRIQUE DU RWANDA"],
@@ -521,7 +521,7 @@
     "View all →": ["Reba byose →", "Tout voir →"],
     "No live listings yet. Once sellers publish approved products, they will appear here.": ["Nta bicuruzwa birashyirwa ku isoko. Ibicuruzwa byemejwe bizagaragara hano.", "Aucune annonce n'est encore publiée. Les produits approuvés apparaîtront ici."],
     "Connecting Rwanda to trusted local opportunities.": ["Duhuza u Rwanda n'amahirwe yizewe yo mu gihugu.", "Relier le Rwanda à des opportunités locales fiables."],
-    "© 2026 WasaFi Light Market. Verify important details before every transaction.": ["© 2026 WasaFi Light Market. Banza ugenzure amakuru y'ingenzi mbere ya buri gikorwa.", "© 2026 WasaFi Light Market. Vérifiez les informations importantes avant chaque transaction."],
+    "Verify important details before every transaction.": ["Banza ugenzure amakuru y'ingenzi mbere ya buri gikorwa.", "Vérifiez les informations importantes avant chaque transaction."],
     "Available products": ["Ibicuruzwa bihari", "Produits disponibles"],
     "Discover items currently available from WasaFi sellers.": ["Reba ibicuruzwa biboneka ku bagurisha ba WasaFi.", "Découvrez les produits actuellement proposés par les vendeurs WasaFi."],
     "Search products...": ["Shakisha ibicuruzwa...", "Rechercher des produits..."],
@@ -807,7 +807,6 @@
     "View photo": ["Reba ifoto", "Voir la photo"],
     "Previous": ["Ibanjirije", "Précédent"],
     "Next": ["Ikurikira", "Suivant"],
-    "WasaFi Light Market. Verify important details before every transaction.": ["WasaFi Light Market. Banza ugenzure amakuru y'ingenzi mbere ya buri gikorwa.", "WasaFi Light Market. Vérifiez les informations importantes avant chaque transaction."],
     "Invalid email or password": ["Imeyili cyangwa ijambo ry'ibanga si byo", "E-mail ou mot de passe invalide"],
     "Enter email and password": ["Andika imeri n'ijambo ry'ibanga", "Saisissez votre e-mail et votre mot de passe"],
     "Too many attempts. Try again in a few minutes": ["Wagerageje inshuro nyinshi. Ongera ugerageze nyuma y'iminota mike.", "Trop de tentatives. Réessayez dans quelques minutes."],
