@@ -175,10 +175,10 @@ ${["saved", "removed"].includes(qs(req.query.message)) ? html`<div class="notice
 ${error ? html`<div class="form-error" role="alert">${profileMessages[error] || "Something went wrong."}</div>` : ""}
 <form action="/dashboard/profile" method="post" enctype="multipart/form-data" data-avatar-form>
 <div class="profile-upload-row">
-<div class="profile-preview" data-avatar-preview>
+<button class="profile-preview${avatarUrl ? " is-viewable" : ""}" type="button" data-avatar-preview aria-label="View profile photo" title="View profile photo"${avatarUrl ? "" : " disabled"}>
 ${avatarUrl ? html`<img class="profile-preview-image" src="${avatarUrl}" alt="${displayName} profile photo">` : html`<span class="profile-preview-fallback" aria-hidden="true">${displayName.slice(0, 1).toUpperCase()}</span>`}
-</div>
-<div class="profile-identity"><strong>${displayName}</strong><span>${profile?.email || req.user.email}</span><small>${role === "seller" ? "Visible on your account menu and public commissioner profile." : "Visible on your account menu."}</small></div>
+</button>
+<div class="profile-identity"><strong>${displayName}</strong><span>${profile?.email || req.user.email}</span><small>${role === "seller" ? "Visible on your account menu and public commissioner profile." : "Visible on your account menu."}</small><small>Click a photo to view it full size.</small></div>
 <label class="btn secondary profile-change-button" for="avatar">Choose photo</label>
 </div>
 <div class="field profile-file-field"><label class="sr-only" for="avatar">Choose profile photo</label>
@@ -188,7 +188,24 @@ ${avatarUrl ? html`<img class="profile-preview-image" src="${avatarUrl}" alt="${
 <p class="profile-file-name" data-avatar-file-name aria-live="polite">No new photo selected</p></div>
 <div class="profile-form-actions"><button class="btn" type="submit">Save profile photo</button>
 ${avatarUrl ? html`<button class="btn profile-remove-button" type="submit" formaction="/dashboard/profile/remove" formnovalidate data-remove-avatar>Remove photo</button>` : ""}</div>
-</form></section>
+</form>
+<dialog class="profile-image-dialog" data-avatar-viewer aria-labelledby="profile-image-viewer-title">
+<div class="profile-image-dialog-content">
+<div class="profile-image-dialog-heading"><h2 id="profile-image-viewer-title">Profile photo</h2><button type="button" class="profile-dialog-close" data-avatar-viewer-close aria-label="Close image">×</button></div>
+<img data-avatar-viewer-image alt="">
+</div>
+</dialog>
+<dialog class="profile-crop-dialog" data-avatar-crop-dialog aria-labelledby="profile-crop-title">
+<div class="profile-crop-content">
+<div class="profile-image-dialog-heading"><h2 id="profile-crop-title">Crop profile photo</h2><button type="button" class="profile-dialog-close" data-avatar-crop-cancel aria-label="Cancel">×</button></div>
+<p class="profile-crop-help">Drag the photo to position it, then adjust zoom.</p>
+<p class="form-error profile-crop-warning" data-avatar-crop-warning hidden></p>
+<canvas class="profile-crop-canvas" width="512" height="512" data-avatar-crop-canvas aria-label="Crop preview"></canvas>
+<label class="profile-crop-zoom" for="profile-photo-zoom">Zoom<input id="profile-photo-zoom" type="range" min="1" max="3" step="0.01" value="1" data-avatar-zoom></label>
+<div class="profile-crop-actions"><button type="button" class="btn secondary" data-avatar-crop-cancel>Cancel</button><button type="button" class="btn" data-avatar-crop-apply>Use this crop</button></div>
+</div>
+</dialog>
+</section>
 <section class="profile-account-card" aria-labelledby="account-details-title">
 <div class="profile-section-heading"><div><h2 id="account-details-title">Account details</h2><p class="muted">Your sign-in information and marketplace role.</p></div></div>
 ${role !== "seller" && qs(req.query.message) === "details_saved" ? html`<div class="notice" role="status">Your account details were updated.</div>` : ""}

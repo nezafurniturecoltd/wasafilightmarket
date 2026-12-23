@@ -633,10 +633,25 @@
     "Commissioner access": ["Uburenganzira bwa komiseri", "Accès commissaire"],
     "Profile photo": ["Ifoto y'umwirondoro", "Photo de profil"],
     "A clear photo helps people recognize your account.": ["Ifoto igaragara neza ifasha abantu kumenya konti yawe.", "Une photo claire aide les autres à reconnaître votre compte."],
+    "Click a photo to view it full size.": ["Kanda ku ifoto kugira ngo uyirebe yose.", "Cliquez sur une photo pour l'afficher en grand."],
     "PHOTO ADDED": ["IFOTO YARONGEWE", "PHOTO AJOUTÉE"],
     "NO PHOTO": ["NTA FOTO", "AUCUNE PHOTO"],
     "Choose photo": ["Hitamo ifoto", "Choisir une photo"],
     "Choose profile photo": ["Hitamo ifoto y'umwirondoro", "Choisir une photo de profil"],
+    "View profile photo": ["Reba ifoto y'umwirondoro", "Voir la photo de profil"],
+    "Close image": ["Funga ifoto", "Fermer l'image"],
+    "Crop profile photo": ["Kata ifoto y'umwirondoro", "Recadrer la photo de profil"],
+    "Drag the photo to position it, then adjust zoom.": ["Kurura ifoto uyishyire aho ushaka, hanyuma uhindure uko yegereye.", "Faites glisser la photo pour la positionner, puis réglez le zoom."],
+    "Crop preview": ["Reba uko ifoto izaba imeze", "Aperçu du recadrage"],
+    "Zoom": ["Kwegera", "Zoom"],
+    "Cancel": ["Kureka", "Annuler"],
+    "Use this crop": ["Emeza iki gice", "Utiliser ce recadrage"],
+    "Adjust crop before saving.": ["Banza uhindure uko ifoto ikatwa mbere yo kuyibika.", "Ajustez le recadrage avant d'enregistrer."],
+    "The selected photo could not be loaded. Choose another image.": ["Ifoto wahisemo ntiyafungutse. Hitamo indi foto.", "La photo sélectionnée n'a pas pu être chargée. Choisissez une autre image."],
+    "The cropped photo could not be created. Please try again.": ["Ifoto yaciwe ntiyakozwe. Ongera ugerageze.", "Le recadrage n'a pas pu être créé. Veuillez réessayer."],
+    "The cropped photo could not be prepared. Please try again.": ["Ifoto yaciwe ntiyateguwe. Ongera ugerageze.", "La photo recadrée n'a pas pu être préparée. Veuillez réessayer."],
+    "Choose a profile photo before saving.": ["Hitamo ifoto y'umwirondoro mbere yo kubika.", "Choisissez une photo de profil avant d'enregistrer."],
+    "Selected profile photo preview": ["Igaragaza ry'ifoto y'umwirondoro wahisemo", "Aperçu de la photo de profil sélectionnée"],
     "JPG, PNG or WebP. Maximum file size: 3 MB.": ["JPG, PNG cyangwa WebP. Ingano ntarengwa: 3 MB.", "JPG, PNG ou WebP. Taille maximale : 3 Mo."],
     "Choose a JPG, PNG or WebP image no larger than 3 MB.": ["Hitamo ifoto ya JPG, PNG cyangwa WebP itarengeje 3 MB.", "Choisissez une image JPG, PNG ou WebP de 3 Mo maximum."],
     "No new photo selected": ["Nta foto nshya wahisemo", "Aucune nouvelle photo sélectionnée"],
@@ -1498,36 +1513,208 @@
     var preview = document.querySelector("[data-avatar-preview]");
     var fileName = document.querySelector("[data-avatar-file-name]");
     var warning = document.querySelector("[data-avatar-warning]");
+    var viewer = document.querySelector("[data-avatar-viewer]");
+    var viewerImage = document.querySelector("[data-avatar-viewer-image]");
+    var cropDialog = document.querySelector("[data-avatar-crop-dialog]");
+    var cropCanvas = document.querySelector("[data-avatar-crop-canvas]");
+    var cropZoom = document.querySelector("[data-avatar-zoom]");
+    var cropApply = document.querySelector("[data-avatar-crop-apply]");
+    var cropWarning = document.querySelector("[data-avatar-crop-warning]");
+    var cropContext = cropCanvas.getContext("2d");
+    var sourceUrl = null;
     var previewUrl = null;
+    var cropImage = null;
+    var acceptedCroppedFile = null;
+    var cropSize = cropCanvas.width;
+    var cropBaseScale = 1;
+    var cropScale = 1;
+    var cropOffsetX = 0;
+    var cropOffsetY = 0;
+    var cropDragging = false;
+    var cropPointerX = 0;
+    var cropPointerY = 0;
     var maxAvatarBytes = 3 * 1024 * 1024;
     var allowedAvatarTypes = ["image/jpeg", "image/png", "image/webp"];
 
+    function assignAvatarFile(file) {
+      var transfer = new DataTransfer();
+      transfer.items.add(file);
+      avatarInput.files = transfer.files;
+    }
+
+    function constrainCrop() {
+      var drawnWidth = cropImage.naturalWidth * cropScale;
+      var drawnHeight = cropImage.naturalHeight * cropScale;
+      cropOffsetX = Math.min(0, Math.max(cropSize - drawnWidth, cropOffsetX));
+      cropOffsetY = Math.min(0, Math.max(cropSize - drawnHeight, cropOffsetY));
+    }
+
+    function drawCrop() {
+      if (!cropImage || !cropContext) return;
+      constrainCrop();
+      cropContext.clearRect(0, 0, cropSize, cropSize);
+      cropContext.fillStyle = "#111";
+      cropContext.fillRect(0, 0, cropSize, cropSize);
+      cropContext.drawImage(
+        cropImage,
+        cropOffsetX,
+        cropOffsetY,
+        cropImage.naturalWidth * cropScale,
+        cropImage.naturalHeight * cropScale
+      );
+    }
+
+    function releaseSourceImage() {
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      sourceUrl = null;
+      cropImage = null;
+    }
+
+    function cancelCrop() {
+      if (cropDialog.open) cropDialog.close();
+      releaseSourceImage();
+      if (acceptedCroppedFile) {
+        assignAvatarFile(acceptedCroppedFile);
+        fileName.textContent = acceptedCroppedFile.name;
+      } else {
+        avatarInput.value = "";
+        fileName.textContent = localize("No new photo selected", language);
+      }
+      avatarInput.setCustomValidity("");
+      warning.hidden = true;
+      cropWarning.hidden = true;
+    }
+
+    preview.addEventListener("click", function () {
+      var image = preview.querySelector("img");
+      if (!image || !viewer || !viewerImage) return;
+      viewerImage.src = image.currentSrc || image.src;
+      viewerImage.alt = image.alt || localize("Profile photo", language);
+      viewer.showModal();
+    });
+
+    document.querySelector("[data-avatar-viewer-close]")?.addEventListener("click", function () {
+      viewer.close();
+    });
+    viewer?.addEventListener("click", function (event) {
+      if (event.target === viewer) viewer.close();
+    });
+
+    document.querySelectorAll("[data-avatar-crop-cancel]").forEach(function (button) {
+      button.addEventListener("click", cancelCrop);
+    });
+    cropDialog.addEventListener("cancel", function (event) {
+      event.preventDefault();
+      cancelCrop();
+    });
+
+    cropZoom.addEventListener("input", function () {
+      if (!cropImage) return;
+      var nextScale = cropBaseScale * Number(cropZoom.value);
+      var zoomFactor = nextScale / cropScale;
+      cropOffsetX = cropSize / 2 - (cropSize / 2 - cropOffsetX) * zoomFactor;
+      cropOffsetY = cropSize / 2 - (cropSize / 2 - cropOffsetY) * zoomFactor;
+      cropScale = nextScale;
+      drawCrop();
+    });
+
+    cropCanvas.addEventListener("pointerdown", function (event) {
+      if (!cropImage) return;
+      cropDragging = true;
+      cropPointerX = event.clientX;
+      cropPointerY = event.clientY;
+      cropCanvas.setPointerCapture(event.pointerId);
+    });
+    cropCanvas.addEventListener("pointermove", function (event) {
+      if (!cropDragging) return;
+      var bounds = cropCanvas.getBoundingClientRect();
+      var scaleFactor = cropSize / bounds.width;
+      cropOffsetX += (event.clientX - cropPointerX) * scaleFactor;
+      cropOffsetY += (event.clientY - cropPointerY) * scaleFactor;
+      cropPointerX = event.clientX;
+      cropPointerY = event.clientY;
+      drawCrop();
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (eventName) {
+      cropCanvas.addEventListener(eventName, function () { cropDragging = false; });
+    });
+
+    cropApply.addEventListener("click", function () {
+      if (!cropImage) return;
+      cropApply.disabled = true;
+      cropCanvas.toBlob(function (blob) {
+        cropApply.disabled = false;
+        if (!blob) {
+          cropWarning.textContent = localize("The cropped photo could not be created. Please try again.", language);
+          cropWarning.hidden = false;
+          return;
+        }
+
+        try {
+          var croppedFile = new File([blob], "profile-photo.jpg", { type: "image/jpeg" });
+          assignAvatarFile(croppedFile);
+          acceptedCroppedFile = croppedFile;
+          avatarInput.setCustomValidity("");
+          warning.hidden = true;
+          cropWarning.hidden = true;
+          if (previewUrl) URL.revokeObjectURL(previewUrl);
+          previewUrl = URL.createObjectURL(blob);
+          var image = document.createElement("img");
+          image.className = "profile-preview-image";
+          image.alt = localize("Selected profile photo preview", language);
+          image.src = previewUrl;
+          preview.replaceChildren(image);
+          preview.disabled = false;
+          preview.classList.add("is-viewable");
+          fileName.textContent = croppedFile.name;
+          cropDialog.close();
+          releaseSourceImage();
+        } catch (error) {
+          console.error("PROFILE PHOTO CROP ERROR:", error);
+          cropWarning.textContent = localize("The cropped photo could not be prepared. Please try again.", language);
+          cropWarning.hidden = false;
+        }
+      }, "image/jpeg", 0.9);
+    });
+
     avatarInput.addEventListener("change", function () {
       var file = avatarInput.files && avatarInput.files[0];
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      previewUrl = null;
+      releaseSourceImage();
       avatarInput.setCustomValidity("");
       warning.hidden = true;
 
       if (!file) {
-        fileName.textContent = "No new photo selected";
+        fileName.textContent = localize("No new photo selected", language);
         return;
       }
 
       if (!allowedAvatarTypes.includes(file.type) || file.size > maxAvatarBytes) {
         warning.hidden = false;
-        avatarInput.setCustomValidity("Choose a JPG, PNG or WebP image no larger than 3 MB.");
+        avatarInput.setCustomValidity(localize("Choose a JPG, PNG or WebP image no larger than 3 MB.", language));
         fileName.textContent = file.name;
         return;
       }
 
-      previewUrl = URL.createObjectURL(file);
-      var image = document.createElement("img");
-      image.className = "profile-preview-image";
-      image.alt = "Selected profile photo preview";
-      image.src = previewUrl;
-      preview.replaceChildren(image);
-      fileName.textContent = file.name;
+      sourceUrl = URL.createObjectURL(file);
+      cropImage = new Image();
+      cropImage.onload = function () {
+        cropBaseScale = Math.max(cropSize / cropImage.naturalWidth, cropSize / cropImage.naturalHeight);
+        cropScale = cropBaseScale;
+        cropOffsetX = (cropSize - cropImage.naturalWidth * cropScale) / 2;
+        cropOffsetY = (cropSize - cropImage.naturalHeight * cropScale) / 2;
+        cropZoom.value = "1";
+        drawCrop();
+        fileName.textContent = localize("Adjust crop before saving.", language);
+        cropDialog.showModal();
+      };
+      cropImage.onerror = function () {
+        warning.textContent = localize("The selected photo could not be loaded. Choose another image.", language);
+        warning.hidden = false;
+        avatarInput.setCustomValidity(warning.textContent);
+        fileName.textContent = file.name;
+        releaseSourceImage();
+      };
+      cropImage.src = sourceUrl;
     });
 
     avatarForm.addEventListener("submit", function (event) {
@@ -1535,7 +1722,7 @@
       var file = avatarInput.files && avatarInput.files[0];
       if (!file) {
         event.preventDefault();
-        avatarInput.setCustomValidity("Choose a profile photo before saving.");
+        avatarInput.setCustomValidity(localize("Choose a profile photo before saving.", language));
         avatarInput.reportValidity();
       }
     });
