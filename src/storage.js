@@ -2,10 +2,12 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 
+// Set WASAFI_STORAGE_ROOT to a persistent mount (for example, /data on Wasmer).
+const STORAGE_ROOT = path.resolve(process.env.WASAFI_STORAGE_ROOT || process.cwd());
 // Public images (products, avatars) are served through /media/... with checks.
-export const PUBLIC_MEDIA_ROOT = path.join(process.cwd(), "media_uploads");
+export const PUBLIC_MEDIA_ROOT = path.join(STORAGE_ROOT, "media_uploads");
 // Private files (seller verification photos) are only served to admins/owner.
-export const PRIVATE_ROOT = path.join(process.cwd(), "private_uploads");
+export const PRIVATE_ROOT = path.join(STORAGE_ROOT, "private_uploads");
 
 export const MIME_BY_EXT = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
 

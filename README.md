@@ -30,8 +30,17 @@ inquiries, record sales and offline transactions, and update their public
 profiles. Clients can browse commissioner profiles and leave dated ratings.
 
 Product photos are resized and compressed to JPEG in the browser before upload.
-The image files are stored under the public media directory; database records
-store their relative paths.
+The app stores uploads on the local filesystem by default; database records store
+only their relative paths. For Wasmer, create a persistent volume mounted at
+`/data` and set `WASAFI_STORAGE_ROOT=/data` in the app environment. Both public
+media and private seller-verification photos will then persist under that mount.
+
+Before switching an existing deployment to the volume, copy the current
+`media_uploads/` and `private_uploads/` directories into `/data/`, preserving
+their names and subdirectories. This keeps the existing database paths valid.
+Do not remove the tracked copies from Git until the migration is complete.
+Wasmer volume setup and access details:
+https://docs.wasmer.io/edge/learn/volumes
 
 Signed-in users receive unread notifications for new client products, commissioner
 interest, client offers, deal decisions, completed purchases, listing
@@ -115,8 +124,9 @@ Create the first admin (only works while no admin exists): `npm run create-admin
 - `src/routes/` – public pages, auth (incl. Google), dashboard, admin, report
 - `src/html.js` – safe HTML templating (auto-escapes everything)
 - `public/` – CSS, browser JS, images
-- `media_uploads/` – product photos + avatars (served through checked `/media/...`)
-- `private_uploads/` – seller verification photos (admin/applicant only)
+- `media_uploads/` – local product photos + avatars (served through checked `/media/...`)
+- `private_uploads/` – local seller verification photos (admin/applicant only)
+- `WASAFI_STORAGE_ROOT` – optional persistent upload root (for example `/data` on Wasmer)
 
 ## Google sign-in setup
 
