@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">WasaFi Light Market</title>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="#3E362E" stroke="#AC8968" stroke-width="2"/>
+  <path d="m15 25 4-10h26l4 10" fill="#AC8968"/>
+  <path d="M13 25h38v4a5 5 0 0 1-10 0 5 5 0 0 1-10 0 5 5 0 0 1-10 0 5 5 0 0 1-8 0z" fill="#A69080"/>
+  <rect x="17" y="34" width="30" height="17" rx="2" fill="#F7F4F1"/>
+  <path d="M22 38h6v7h-6zM36 38h6v7h-6z" fill="#AC8968"/>
+  <path d="M30 40h6v11h-6z" fill="#865D36"/>
+</svg>

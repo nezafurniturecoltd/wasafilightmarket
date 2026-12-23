@@ -42,7 +42,7 @@ export function productContactActions(phone, title) {
       ${icons.phoneCall(17)}<span>Call</span></a>
     <a class="btn product-whatsapp-action" href="https://wa.me/${whatsappPhone}?text=${message}"
        target="_blank" rel="noopener noreferrer" aria-label="Contact seller on WhatsApp">
-      ${icons.whatsapp(17)}<span>WhatsApp</span></a>
+      ${icons.whatsapp(20)}<span>WhatsApp</span></a>
   </div>`;
 }
 

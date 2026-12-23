@@ -21,7 +21,7 @@ function header(user) {
   return html`<header class="site-header">
   <div class="container nav">
     <a href="/" class="brand" aria-label="WasaFi Light Market home">
-      <img class="brand-mark" src="/WSL%20Green%20Gold%20Market%20Logo.png" alt="" width="42" height="42">
+      <img class="brand-mark" src="/logo/wasafi-shop-icon.svg" alt="" width="42" height="42">
       <span>WasaFi <b>Light Market</b></span>
     </a>
     <nav aria-label="Main navigation">
@@ -125,9 +125,6 @@ function header(user) {
               ? html`<a class="mobile-nav-primary-action" href="/admin">Open admin console</a>`
               : html`<a class="mobile-nav-primary-action" href="${user ? "/dashboard/products/new" : "/register"}">Sell on WasaFi</a>`}
           </div>
-          <div class="mobile-language-options" role="group" aria-label="Language"><span>Language</span>
-            <button type="button" data-language="en">English</button><button type="button" data-language="rw">Kinyarwanda</button><button type="button" data-language="fr">Francais</button>
-          </div>
           ${user ? html`<div class="mobile-workspace-nav"><span class="mobile-nav-heading">YOUR WORKSPACE</span>
             <a href="/dashboard">${icons.dashboard(16)} Dashboard</a><a href="/dashboard/profile">${icons.user(16)} Profile settings</a>
             ${user.role !== "admin" ? html`<a href="/dashboard/products">${icons.search(16)} My listings</a>` : ""}
@@ -173,9 +170,9 @@ export function sendPage(res, req, { title, body, status = 200, description }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${fullTitle}</title>
 <meta name="description" content="${desc}">
-<link rel="icon" href="/WSL%20Green%20Gold%20Market%20Logo.png" type="image/png">
-<link rel="shortcut icon" href="/WSL%20Green%20Gold%20Market%20Logo.png" type="image/png">
-<link rel="apple-touch-icon" href="/WSL%20Green%20Gold%20Market%20Logo.png">
+<link rel="icon" href="/logo/wasafi-shop-icon.svg" type="image/svg+xml">
+<link rel="shortcut icon" href="/logo/wasafi-shop-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/logo/wasafi-shop-icon.svg">
 <link rel="stylesheet" href="/css/style.css">
 <script src="/js/app.js" defer></script>
 </head>
