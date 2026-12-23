@@ -77,7 +77,7 @@ router.get("/login", (req, res) => {
     title: "Sign in",
     body: html`<main class="auth-page"><div class="auth-shell">
 <aside class="auth-story">
-<a class="auth-story-brand" href="/" aria-label="WasaFi Light Market home"><img class="auth-story-mark" src="/WSL%20Green%20Gold%20Market%20Logo.png" alt="" width="43" height="43"><span>WasaFi <b>Light Market</b></span></a>
+<div class="auth-story-header"><a class="auth-story-brand" href="/" aria-label="WasaFi Light Market home"><img class="auth-story-mark" src="/WSL%20Green%20Gold%20Market%20Logo.png" alt="" width="43" height="43"><span>WasaFi <b>Light Market</b></span></a><img class="auth-story-phone" src="/images/banners/google-pixel-5-cutout.png" alt="" width="217" height="349"></div>
 <div class="auth-story-main"><span class="auth-story-kicker">RWANDA'S LOCAL MARKETPLACE</span>
 <h2>Find good things.<br><span>Meet good people.</span></h2>
 <p>Discover trusted local products and connect directly with people across Rwanda.</p>
@@ -133,7 +133,7 @@ router.get("/register", (req, res) => {
     title: "Create account",
     body: html`<main class="auth-page auth-register-page"><div class="auth-shell">
 <aside class="auth-story auth-story-register">
-<a class="auth-story-brand" href="/" aria-label="WasaFi Light Market home"><img class="auth-story-mark" src="/WSL%20Green%20Gold%20Market%20Logo.png" alt="" width="43" height="43"><span>WasaFi <b>Light Market</b></span></a>
+<div class="auth-story-header"><a class="auth-story-brand" href="/" aria-label="WasaFi Light Market home"><img class="auth-story-mark" src="/WSL%20Green%20Gold%20Market%20Logo.png" alt="" width="43" height="43"><span>WasaFi <b>Light Market</b></span></a><img class="auth-story-phone" src="/images/banners/google-pixel-5-cutout.png" alt="" width="217" height="349"></div>
 <div class="auth-story-main"><span class="auth-story-kicker">A MARKETPLACE THAT FEELS LOCAL</span>
 <h2>Your next great find<br><span>is closer than you think.</span></h2>
 <p>Create an account to browse, buy, and list products with a community built around local connections.</p>

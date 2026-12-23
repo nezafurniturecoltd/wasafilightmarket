@@ -1691,3 +1691,118 @@ html[data-theme="dark"] .notification-unread-label { background: #234f31; color:
   .auth-google-form { margin-top: 0; }
   .profile-editor-handoff { padding: 15px; }
 }
+.hero-phone-panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 400px;
+  align-items: center;
+  overflow: hidden;
+  padding: 28px;
+  border: 1px solid #ffffff26;
+  border-radius: 24px;
+  background: radial-gradient(circle at 76% 38%, #ffffff20, transparent 40%), linear-gradient(145deg, #ffffff17, #ffffff08);
+  box-shadow: 0 30px 80px #020d1d66;
+  backdrop-filter: blur(12px);
+}
+.hero-phone-panel::before {
+  position: absolute;
+  z-index: -1;
+  right: 12px;
+  bottom: -120px;
+  width: 270px;
+  height: 270px;
+  border: 1px solid #ffffff28;
+  border-radius: 50%;
+  box-shadow: 0 0 0 34px #ffffff08, 0 0 0 70px #ffffff05;
+  content: "";
+}
+.hero-phone-copy { position: relative; z-index: 2; width: 56%; }
+.hero-phone-copy .hero-panel-head { margin-bottom: 20px; line-height: 1.6; }
+.hero-phone-title {
+  display: block;
+  max-width: 170px;
+  color: #fff;
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.08;
+  letter-spacing: -.9px;
+}
+.hero-phone-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 20px;
+  padding: 10px 13px;
+  border-radius: 999px;
+  background: #fff;
+  color: #20583b;
+  font-size: 12px;
+  font-weight: 850;
+  text-decoration: none;
+  transition: background .2s ease, transform .2s ease;
+}
+.hero-phone-link:hover { transform: translateY(-2px); background: #e8f5e9; }
+.hero-phone-image {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: -8px;
+  width: 54%;
+  max-height: 360px;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 22px rgba(0,0,0,.32));
+}
+.hero-phone-stamp {
+  position: absolute;
+  z-index: 3;
+  top: 20px;
+  right: 20px;
+  padding: 7px 10px;
+  border: 1px solid #ffffff45;
+  border-radius: 999px;
+  background: #174b35d9;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.hero-copy, .hero-phone-panel { animation: soft-enter .65s cubic-bezier(.2,.75,.2,1) both; }
+.hero-phone-panel { animation-delay: .12s; }
+.auth-story-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 190px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.auth-story-phone {
+  display: block;
+  width: clamp(92px, 27%, 150px);
+  height: 210px;
+  flex: 0 0 auto;
+  margin: -15px -15px 0 0;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 18px rgba(0,0,0,.28));
+}
+.auth-story-main { margin: 16px 0 26px; }
+.auth-register-page .auth-story-main { margin-block: 16px 26px; }
+@media (max-width: 780px) {
+  .hero-phone-panel { min-height: 340px; }
+  .hero-phone-image { max-height: 310px; }
+  .auth-story-header { min-height: 135px; }
+  .auth-story-phone { width: 90px; height: 150px; margin: -8px -8px 0 0; }
+  .auth-story-main, .auth-register-page .auth-story-main { margin: 14px 0 18px; }
+}
+@media (max-width: 520px) {
+  .hero-phone-panel { min-height: 300px; padding: 18px; }
+  .hero-phone-copy { width: 53%; }
+  .hero-phone-copy .hero-panel-head { margin-bottom: 15px; }
+  .hero-phone-title { font-size: 21px; }
+  .hero-phone-link { margin-top: 15px; padding: 9px 11px; }
+  .hero-phone-image { right: 0; width: 52%; max-height: 275px; }
+  .hero-phone-stamp { top: 14px; right: 14px; }
+  .auth-story-header { min-height: 112px; }
+  .auth-story-phone { width: 76px; height: 125px; margin: -5px -5px 0 0; }
+  .auth-story-main, .auth-register-page .auth-story-main { margin: 14px 0 16px; }
+}
