@@ -544,6 +544,7 @@
     "View commissioner profile →": ["Reba umwirondoro wa komiseri →", "Voir le profil du commissaire →"],
     "Contact seller": ["Vugana n'ugurisha", "Contacter le vendeur"],
     "Seller contact details have not been shared.": ["Amakuru yo kuvugana n'ugurisha ntiyashyizweho.", "Les coordonnées du vendeur n'ont pas été communiquées."],
+    "Purchase": ["Gura", "Acheter"],
     "Interested in this product?": ["Urifuza iki gicuruzwa?", "Ce produit vous intéresse ?"],
     "Tell the seller what you would like to know or arrange.": ["Bwira ugurisha ibyo wifuza kumenya cyangwa kuganiraho.", "Indiquez au vendeur ce que vous souhaitez savoir ou organiser."],
     "Send purchase inquiry": ["Ohereza ubutumwa bwo kugura", "Envoyer une demande d'achat"],

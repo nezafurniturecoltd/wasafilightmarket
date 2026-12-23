@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import pool from "../db.js";
 import { html, icons } from "../html.js";
 import { sendPage, notFoundPage } from "../layout.js";
-import { fetchProductCards, productGrid, productContactActions, extractPhoneSpecs, withoutPhoneSpecs } from "../products.js";
+import { fetchProductCards, productGrid, productContactActions, productPurchaseInquiryAction, extractPhoneSpecs, withoutPhoneSpecs } from "../products.js";
 import { MAIN_CATEGORIES, UUID_RE } from "../constants.js";
 import { MIME_BY_EXT, PUBLIC_MEDIA_ROOT, mediaUrl, resolveInside } from "../storage.js";
 import { requireUser } from "../auth.js";
@@ -190,6 +190,9 @@ router.get("/products/:id", wrap(async (req, res) => {
     : (seller?.display_name || "WasaFi seller");
   const contactPhone = seller?.role === "seller" || seller?.phone_public ||
     (p.status === "pending_approval" && (activeMember || req.user?.role === "admin")) ? seller?.phone : null;
+  const purchaseAction = req.user && req.user.id !== p.seller_id && p.status === "available"
+    ? productPurchaseInquiryAction(p.id, p.title)
+    : "";
 
   const gallery = images.length
     ? html`<div class="product-gallery" data-gallery data-gallery-title="${p.title}">
@@ -222,8 +225,8 @@ ${phoneSpecs ? html`<section class="product-description product-phone-specs-deta
 <section class="product-description"><h3>Product details</h3><p>${visibleDescription || "No description provided."}</p></section>
 <section class="product-seller-card"><div><span class="eyebrow">LISTED BY</span><strong>${sellerName || "WasaFi seller"}</strong></div>
 ${seller?.role === "seller" ? html`<a href="/members/${seller.id}">View commissioner profile →</a>` : ""}</section>
-${contactPhone
-  ? productContactActions(contactPhone, p.title)
+${contactPhone || purchaseAction
+  ? productContactActions(contactPhone, p.title, { purchaseAction })
   : html`<p class="muted">Seller contact details have not been shared.</p>`}
 ${p.status === "pending_approval" && req.user?.id === p.seller_id
   ? listingLocked

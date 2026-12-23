@@ -32,17 +32,28 @@ function ratingStars(rating) {
   return "★".repeat(filled) + "☆".repeat(5 - filled);
 }
 
-export function productContactActions(phone, title) {
+export function productPurchaseInquiryAction(productId, title) {
+  return html`<form action="/products/${productId}/inquiries" method="post" class="product-purchase-form">
+    <input type="hidden" name="message" value="I am interested in purchasing ${title}. Please contact me to arrange payment and collection.">
+    <button class="btn product-purchase-action" type="submit">${icons.tag(17)}<span>Purchase</span></button>
+  </form>`;
+}
+
+export function productContactActions(phone, title, { purchaseAction = "" } = {}) {
   const whatsappPhone = normalizeWhatsAppPhone(phone);
-  if (!whatsappPhone) return html``;
+  if (!whatsappPhone && !purchaseAction) return html``;
 
   const message = encodeURIComponent(`Hello, I am interested in: ${title}`);
-  return html`<div class="product-contact-actions">
-    <a class="btn product-call-action" href="tel:+${whatsappPhone}" aria-label="Call seller">
+  const layoutClass = purchaseAction
+    ? ` product-detail-contact-actions${whatsappPhone ? "" : " product-purchase-only"}`
+    : "";
+  return html`<div class="product-contact-actions${layoutClass}">
+    ${whatsappPhone ? html`<a class="btn product-call-action" href="tel:+${whatsappPhone}" aria-label="Call seller">
       ${icons.phoneCall(17)}<span>Call</span></a>
     <a class="btn product-whatsapp-action" href="https://wa.me/${whatsappPhone}?text=${message}"
        target="_blank" rel="noopener noreferrer" aria-label="Contact seller on WhatsApp">
-      ${icons.whatsapp(20)}<span>WhatsApp</span></a>
+      ${icons.whatsapp(20)}<span>WhatsApp</span></a>` : ""}
+    ${purchaseAction}
   </div>`;
 }
 
