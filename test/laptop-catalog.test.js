@@ -10,6 +10,8 @@ test("laptop catalog searches both supplied files and keeps prices out of saved 
   const detailedSuggestion = searchLaptopModels("Lenovo Legion Pro 5").find((item) =>
     item.name.includes("Lenovo Legion Pro 5"));
   assert.ok(detailedSuggestion);
+  assert.ok(detailedSuggestion.brand);
+  assert.equal(detailedSuggestion.sourceLabel, "Detailed specifications");
   const detailedLaptop = findLaptopModelById(detailedSuggestion.id);
   const detailedSpecs = formatLaptopSpecifications(detailedLaptop);
   assert.match(detailedSpecs, /CPU Model: 255HX/);

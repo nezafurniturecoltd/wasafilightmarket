@@ -53,6 +53,111 @@
     var laptopSearchTimer = null;
     var laptopSuggestionsRequest = 0;
     var laptopDetailsRequest = 0;
+    var laptopActiveSuggestion = -1;
+    var laptopSearchControl = document.querySelector(".laptop-search-control");
+
+    function closeLaptopSuggestions() {
+      laptopSuggestions.hidden = true;
+      laptopModelSearch.setAttribute("aria-expanded", "false");
+      laptopModelSearch.removeAttribute("aria-activedescendant");
+      laptopActiveSuggestion = -1;
+    }
+
+    function openLaptopSuggestions() {
+      laptopSuggestions.hidden = false;
+      laptopModelSearch.setAttribute("aria-expanded", "true");
+    }
+
+    function setActiveLaptopSuggestion(index) {
+      var options = Array.from(laptopSuggestions.querySelectorAll('[role="option"]'));
+      options.forEach(function (option) {
+        option.setAttribute("aria-selected", "false");
+      });
+      if (!options.length || index < 0) {
+        laptopActiveSuggestion = -1;
+        laptopModelSearch.removeAttribute("aria-activedescendant");
+        return;
+      }
+      laptopActiveSuggestion = index % options.length;
+      var activeOption = options[laptopActiveSuggestion];
+      activeOption.setAttribute("aria-selected", "true");
+      laptopModelSearch.setAttribute("aria-activedescendant", activeOption.id);
+      activeOption.scrollIntoView({ block: "nearest" });
+    }
+
+    function renderLaptopSuggestionMessage(message, className) {
+      laptopSuggestions.replaceChildren();
+      var row = document.createElement("div");
+      row.className = "laptop-suggestions-message " + className;
+      row.setAttribute("role", "presentation");
+      row.textContent = message;
+      laptopSuggestions.append(row);
+      openLaptopSuggestions();
+    }
+
+    function renderLaptopSuggestions(items) {
+      laptopSuggestions.replaceChildren();
+      items.forEach(function (item, index) {
+        var option = document.createElement("div");
+        option.className = "laptop-suggestion-option";
+        option.id = "laptop-suggestion-" + index;
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", "false");
+        option.dataset.modelId = item.id;
+        option.dataset.suggestion = item.suggestion;
+
+        var copy = document.createElement("span");
+        copy.className = "laptop-suggestion-copy";
+        var name = document.createElement("strong");
+        name.className = "laptop-suggestion-name";
+        name.textContent = item.name;
+        var details = document.createElement("span");
+        details.className = "laptop-suggestion-details";
+        details.textContent = [item.brand, item.sourceLabel].filter(Boolean).join(" · ");
+        copy.append(name, details);
+
+        var arrow = document.createElement("span");
+        arrow.className = "laptop-suggestion-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "›";
+        option.append(copy, arrow);
+        laptopSuggestions.append(option);
+      });
+      setActiveLaptopSuggestion(-1);
+      openLaptopSuggestions();
+    }
+
+    async function selectLaptopSuggestion(option) {
+      laptopSuggestionsRequest += 1;
+      clearTimeout(laptopSearchTimer);
+      closeLaptopSuggestions();
+      laptopModelSearch.value = option.dataset.suggestion;
+      laptopModelIdInput.value = "";
+      laptopDetailsRequest += 1;
+      var requestId = laptopDetailsRequest;
+      laptopLookupStatus.textContent = "Loading laptop specifications...";
+      try {
+        var response = await fetch("/dashboard/products/laptop-model/" + encodeURIComponent(option.dataset.modelId), {
+          headers: { Accept: "application/json" },
+          credentials: "same-origin",
+        });
+        var result = await response.json();
+        if (requestId !== laptopDetailsRequest) return;
+        if (!response.ok || !result.found) throw new Error(result.message || "Laptop model not found.");
+        laptopModelIdInput.value = result.id;
+        selectedLaptopName = result.name;
+        productTitle.value = result.name;
+        productDescription.value = "";
+        laptopSpecsValue.textContent = result.specifications;
+        laptopSpecs.hidden = false;
+        laptopLookupStatus.textContent = "Laptop specifications loaded. Enter the listing price separately.";
+      } catch {
+        if (requestId === laptopDetailsRequest) {
+          laptopModelIdInput.value = "";
+          laptopLookupStatus.textContent = "Could not load laptop specifications. Please choose another suggestion.";
+        }
+      }
+    }
 
     function syncProductTitleMode() {
       var phoneMode = Boolean(smartphoneCategoryId) && productCategory.value === smartphoneCategoryId;
@@ -93,6 +198,7 @@
       laptopLookupStatus.textContent = "";
       laptopModelSearch.value = "";
       laptopSuggestions.replaceChildren();
+      closeLaptopSuggestions();
     }
 
     function setLaptopMode() {
@@ -120,10 +226,12 @@
       clearTimeout(laptopSearchTimer);
       if (query.length < 2) {
         laptopSuggestions.replaceChildren();
+        closeLaptopSuggestions();
         laptopLookupStatus.textContent = query ? "Type at least two characters to search." : "";
         return;
       }
       laptopLookupStatus.textContent = "Searching laptop models...";
+      renderLaptopSuggestionMessage("Searching laptop models...", "is-loading");
       laptopSearchTimer = setTimeout(async function () {
         try {
           var response = await fetch("/dashboard/products/laptop-suggestions?q=" + encodeURIComponent(query), {
@@ -133,59 +241,64 @@
           var result = await response.json();
           if (requestId !== laptopSuggestionsRequest) return;
           if (!response.ok) throw new Error(result.message || "Laptop search failed.");
-          laptopSuggestions.replaceChildren();
-          (result.suggestions || []).forEach(function (item) {
-            var option = document.createElement("option");
-            option.value = item.suggestion;
-            option.dataset.modelId = item.id;
-            laptopSuggestions.append(option);
-          });
-          laptopLookupStatus.textContent = laptopSuggestions.options.length
+          renderLaptopSuggestions(result.suggestions || []);
+          laptopLookupStatus.textContent = (result.suggestions || []).length
             ? "Choose a model from the suggestions."
             : "No laptop models match that search.";
+          if (!(result.suggestions || []).length) {
+            renderLaptopSuggestionMessage("No models found. Try another brand or model name.", "is-empty");
+          }
+          if (document.activeElement !== laptopModelSearch) closeLaptopSuggestions();
         } catch {
           if (requestId === laptopSuggestionsRequest) {
+            renderLaptopSuggestionMessage("Suggestions are temporarily unavailable.", "is-error");
+            if (document.activeElement !== laptopModelSearch) closeLaptopSuggestions();
             laptopLookupStatus.textContent = "Laptop suggestions are unavailable. Please try again.";
           }
         }
       }, 180);
     });
 
-    laptopModelSearch.addEventListener("change", async function () {
-      var option = Array.from(laptopSuggestions.options).find(function (item) {
-        return item.value === laptopModelSearch.value;
-      });
-      if (!option) {
-        laptopModelIdInput.value = "";
-        laptopLookupStatus.textContent = "Choose a laptop model from the suggestions.";
-        return;
+    laptopModelSearch.addEventListener("focus", function () {
+      if (laptopModelSearch.value.trim().length >= 2 && laptopSuggestions.childElementCount) {
+        openLaptopSuggestions();
       }
-      laptopSuggestionsRequest += 1;
-      clearTimeout(laptopSearchTimer);
-      laptopDetailsRequest += 1;
-      var requestId = laptopDetailsRequest;
-      laptopLookupStatus.textContent = "Loading laptop specifications...";
-      try {
-        var response = await fetch("/dashboard/products/laptop-model/" + encodeURIComponent(option.dataset.modelId), {
-          headers: { Accept: "application/json" },
-          credentials: "same-origin",
-        });
-        var result = await response.json();
-        if (requestId !== laptopDetailsRequest) return;
-        if (!response.ok || !result.found) throw new Error(result.message || "Laptop model not found.");
-        laptopModelIdInput.value = result.id;
-        selectedLaptopName = result.name;
-        productTitle.value = result.name;
-        productDescription.value = "";
-        laptopSpecsValue.textContent = result.specifications;
-        laptopSpecs.hidden = false;
-        laptopLookupStatus.textContent = "Laptop specifications loaded. Enter the listing price separately.";
-      } catch {
-        if (requestId === laptopDetailsRequest) {
-          laptopModelIdInput.value = "";
-          laptopLookupStatus.textContent = "Could not load laptop specifications. Please choose another suggestion.";
-        }
+    });
+
+    laptopModelSearch.addEventListener("keydown", function (event) {
+      var options = laptopSuggestions.querySelectorAll('[role="option"]');
+      if (event.key === "ArrowDown" && options.length) {
+        event.preventDefault();
+        if (laptopSuggestions.hidden) openLaptopSuggestions();
+        setActiveLaptopSuggestion(laptopActiveSuggestion + 1);
+      } else if (event.key === "ArrowUp" && options.length) {
+        event.preventDefault();
+        if (laptopSuggestions.hidden) openLaptopSuggestions();
+        setActiveLaptopSuggestion(laptopActiveSuggestion < 0 ? options.length - 1 : laptopActiveSuggestion - 1);
+      } else if (event.key === "Enter" && !laptopSuggestions.hidden && laptopActiveSuggestion >= 0) {
+        event.preventDefault();
+        selectLaptopSuggestion(options[laptopActiveSuggestion]);
+      } else if (event.key === "Escape" && !laptopSuggestions.hidden) {
+        event.preventDefault();
+        closeLaptopSuggestions();
+      } else if (event.key === "Tab") {
+        closeLaptopSuggestions();
       }
+    });
+
+    laptopSuggestions.addEventListener("pointermove", function (event) {
+      var option = event.target.closest('[role="option"]');
+      if (option) setActiveLaptopSuggestion(Array.from(laptopSuggestions.children).indexOf(option));
+    });
+    laptopSuggestions.addEventListener("mousedown", function (event) {
+      if (event.target.closest('[role="option"]')) event.preventDefault();
+    });
+    laptopSuggestions.addEventListener("click", function (event) {
+      var option = event.target.closest('[role="option"]');
+      if (option) selectLaptopSuggestion(option);
+    });
+    document.addEventListener("pointerdown", function (event) {
+      if (!laptopSearchControl.contains(event.target)) closeLaptopSuggestions();
     });
 
     productCategory.addEventListener("change", setPhoneMode);

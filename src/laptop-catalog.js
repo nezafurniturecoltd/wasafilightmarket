@@ -122,7 +122,13 @@ export function searchLaptopModels(query, limit = 10) {
       return aStarts - bStarts || a.name.localeCompare(b.name);
     })
     .slice(0, Math.max(1, Math.min(Number(limit) || 10, 20)))
-    .map(({ id, name, suggestion }) => ({ id, name, suggestion }));
+    .map(({ id, name, suggestion, brand, sourceLabel }) => ({
+      id,
+      name,
+      suggestion,
+      brand,
+      sourceLabel,
+    }));
 }
 
 export function findLaptopModelById(id) {

@@ -957,6 +957,23 @@ html[data-theme="dark"] .profile-workspace-card h2 { color: #dce5ef; }
 .phone-lookup-status:empty { display: none; }
 .product-phone-specs { margin-top: 12px; padding: 13px 15px; border: 1px solid #d9e5d8; border-radius: 10px; background: #f7faf5; }
 .product-phone-specs[hidden] { display: none; }
+.laptop-search-control { position: relative; }
+.laptop-model-search-input { padding-left: 42px !important; }
+.laptop-search-icon { position: absolute; z-index: 1; top: 50%; left: 14px; display: grid; width: 18px; height: 18px; place-items: center; transform: translateY(-50%); color: #78889a; pointer-events: none; }
+.laptop-search-icon svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.laptop-model-suggestions { position: absolute; z-index: 30; top: calc(100% + 7px); right: 0; left: 0; max-height: 320px; overflow-y: auto; padding: 5px; border: 1px solid #dce3eb; border-radius: 13px; background: #fff; box-shadow: 0 14px 36px #172b4326, 0 3px 8px #172b4314; }
+.laptop-model-suggestions[hidden] { display: none; }
+.laptop-suggestion-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 10px 12px; border: 1px solid transparent; border-radius: 9px; color: #203d5d; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.laptop-suggestion-option + .laptop-suggestion-option { margin-top: 2px; }
+.laptop-suggestion-option:hover, .laptop-suggestion-option[aria-selected="true"] { border-color: #dce9df; background: #f3f8f3; }
+.laptop-suggestion-copy { display: grid; min-width: 0; gap: 4px; }
+.laptop-suggestion-name { overflow: hidden; color: #203d5d; font-size: 13px; font-weight: 750; line-height: 1.4; text-overflow: ellipsis; }
+.laptop-suggestion-details { overflow: hidden; color: #778393; font-size: 10px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.laptop-suggestion-arrow { flex: 0 0 auto; color: #9aa6b3; font-size: 22px; line-height: 1; }
+.laptop-suggestions-message { padding: 16px 13px; color: #687789; font-size: 12px; line-height: 1.5; }
+.laptop-suggestions-message.is-loading::before { display: inline-block; width: 12px; height: 12px; margin-right: 9px; border: 2px solid #dbe5dc; border-top-color: #34744d; border-radius: 50%; content: ""; vertical-align: -2px; animation: laptop-search-spin .7s linear infinite; }
+.laptop-suggestions-message.is-error { color: #a14842; }
+@keyframes laptop-search-spin { to { transform: rotate(360deg); } }
 .laptop-specs-preview { margin-top: 12px; padding: 13px 15px; border: 1px solid #d9e5d8; border-radius: 10px; background: #f7faf5; }
 .laptop-specs-preview[hidden] { display: none; }
 .laptop-specs-preview strong { color: #203d5d; font-size: 11px; }
@@ -1159,6 +1176,13 @@ html[data-theme="dark"] .product-phone-specs p { color: #b0c3b8; }
 html[data-theme="dark"] .laptop-specs-preview { border-color: #3b5749; background: #102b25; }
 html[data-theme="dark"] .laptop-specs-preview strong { color: #dce5ef; }
 html[data-theme="dark"] .laptop-specs-preview pre { color: #b0c3b8; }
+html[data-theme="dark"] .laptop-model-suggestions { border-color: #33465b; background: #15283d; box-shadow: 0 14px 36px #0005, 0 3px 8px #0003; }
+html[data-theme="dark"] .laptop-suggestion-option { color: #dce5ef; }
+html[data-theme="dark"] .laptop-suggestion-option:hover, html[data-theme="dark"] .laptop-suggestion-option[aria-selected="true"] { border-color: #3b5749; background: #102b25; }
+html[data-theme="dark"] .laptop-suggestion-name { color: #e3ebf5; }
+html[data-theme="dark"] .laptop-suggestion-details, html[data-theme="dark"] .laptop-suggestion-arrow { color: #a0afc0; }
+html[data-theme="dark"] .laptop-suggestions-message { color: #b0c3b8; }
+html[data-theme="dark"] .laptop-suggestions-message.is-error { color: #ffaaa3; }
 html[data-theme="dark"] .photo-drop-zone,
 html[data-theme="dark"] .photo-upload-count,
 html[data-theme="dark"] .product-facts > div,
