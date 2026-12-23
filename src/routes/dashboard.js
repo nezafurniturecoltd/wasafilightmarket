@@ -457,6 +457,7 @@ router.get("/dashboard/products/:id/edit", requireUser, requireListingAccount, w
     file_too_large: "Each photo must be 5 MB or smaller.",
     invalid_image: "Only JPEG, PNG and WebP photos are allowed.",
     upload_failed: "Photo upload failed. Try up to 6 photos, each 5 MB or smaller.",
+    image_storage_unavailable: "No photo files could be verified in storage, so no entries were removed.",
   };
   const imageErrorMessage = Object.hasOwn(imageErrors, error) ? imageErrors[error] : "";
   const message = qs(req.query.message);
@@ -671,10 +672,22 @@ router.post("/dashboard/products/:id/images/remove-missing", requireUser, requir
       [productId]
     );
     const missingImages = [];
+    let availableImageCount = 0;
     for (const image of images) {
       const storagePath = String(image.storage_path || "");
-      if (/^https?:\/\//i.test(storagePath) || storagePath.startsWith("/")) continue;
-      if (!(await imageFileExists(PUBLIC_MEDIA_ROOT, image.storage_path))) missingImages.push(image.id);
+      if (/^https?:\/\//i.test(storagePath) || storagePath.startsWith("/")) {
+        availableImageCount += 1;
+        continue;
+      }
+      if (await imageFileExists(PUBLIC_MEDIA_ROOT, image.storage_path)) {
+        availableImageCount += 1;
+        continue;
+      }
+      missingImages.push(image.id);
+    }
+    if (images.length > 0 && availableImageCount === 0) {
+      await connection.rollback();
+      return go(res, editPath, "error", "image_storage_unavailable");
     }
     for (const imageId of missingImages) {
       await connection.execute(
