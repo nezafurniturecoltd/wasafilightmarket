@@ -441,21 +441,44 @@ router.get("/dashboard/products/:id/edit", requireUser, requireListingAccount, w
     if (locked.length) return res.redirect(`/products/${productId}`);
   }
   const [cats] = await pool.execute("SELECT id, name, parent_id FROM categories WHERE is_active = 1 ORDER BY name");
+  const [imageCounts] = await pool.execute(
+    "SELECT COUNT(*) AS image_count FROM product_images WHERE product_id = ?",
+    [productId]
+  );
+  const imageCount = Number(imageCounts[0]?.image_count) || 0;
   const categoryOptions = cats.filter((category) => !category.parent_id).map((parent) => html`<optgroup label="${parent.name}">
     <option value="${parent.id}" ${product.category_id === parent.id ? "selected" : ""}>${parent.name} (all)</option>
     ${cats.filter((category) => category.parent_id === parent.id).map((subcategory) => html`<option value="${subcategory.id}" ${product.category_id === subcategory.id ? "selected" : ""}>${subcategory.name}</option>`)}
   </optgroup>`);
   const error = qs(req.query.error);
+  const imageErrors = {
+    no_images: "Select at least one photo to upload.",
+    too_many_images: "A listing can have no more than 6 photos.",
+    file_too_large: "Each photo must be 5 MB or smaller.",
+    invalid_image: "Only JPEG, PNG and WebP photos are allowed.",
+    upload_failed: "Photo upload failed. Try up to 6 photos, each 5 MB or smaller.",
+  };
+  const imageErrorMessage = Object.hasOwn(imageErrors, error) ? imageErrors[error] : "";
   sendPage(res, req, {
     title: "Edit product",
     body: html`<div class="container page-top"><form action="/dashboard/products/${product.id}/edit" method="post" class="form-card"><h1>Edit product listing</h1>
 ${error === "invalid" ? html`<div class="form-error" role="alert">Check the listing details and try again.</div>` : ""}
+${imageErrorMessage ? html`<div class="form-error" role="alert">${imageErrorMessage}</div>` : ""}
+${qs(req.query.message) === "photos_added" ? html`<div class="notice" role="status">Photos added to this listing.</div>` : ""}
 <div class="field"><label for="edit-title">Product title</label><input id="edit-title" name="title" value="${product.title}" required maxlength="160"></div>
 <div class="field"><label for="edit-description">Description</label><textarea id="edit-description" name="description" required maxlength="5000">${product.description}</textarea></div>
 <div class="field"><label for="edit-location">Location</label><input id="edit-location" name="location" value="${product.location || ""}" required maxlength="150"></div>
 <div class="field"><label for="edit-category">Category / subcategory</label><select id="edit-category" name="category_id" required><option value="">Choose a category</option>${categoryOptions}</select></div>
 <div class="field"><label for="edit-price">Price (RWF)</label><input id="edit-price" name="price" type="number" min="0" step="1" value="${product.price}" required></div>
-<p class="muted"><b>Condition (fixed):</b> ${String(product.condition).replaceAll("_", " ")}. It cannot be changed.</p><button class="btn">Save changes</button></form></div>`,
+<p class="muted"><b>Condition (fixed):</b> ${String(product.condition).replaceAll("_", " ")}. It cannot be changed.</p><button class="btn">Save changes</button></form>
+${imageCount < 6 ? html`<section class="form-card" aria-labelledby="add-product-photos-title">
+<h2 id="add-product-photos-title">Add product photos</h2>
+<p class="muted">${imageCount} of 6 photos currently listed. New photos will be appended; existing photos will be kept.</p>
+<form action="/dashboard/products/${product.id}/images" method="post" enctype="multipart/form-data">
+<div class="field"><label for="additional-product-images">Choose more photos</label><input id="additional-product-images" name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple required></div>
+<p class="muted">JPEG, PNG or WebP; up to 5 MB per photo. You can add ${6 - imageCount} more.</p>
+<button class="btn" type="submit">Add photos</button></form></section>` : ""}
+</div>`,
   });
 }));
 
@@ -512,6 +535,89 @@ router.post("/dashboard/products/:id/edit", requireUser, requireListingAccount, 
   }
   res.redirect("/dashboard/products");
 }));
+
+router.post(
+  "/dashboard/products/:id/images",
+  requireUser,
+  requireListingAccount,
+  upload(memory(5, 6).array("images", 6), (req) => `/dashboard/products/${encodeURIComponent(req.params.id)}/edit`, "upload_failed"),
+  wrap(async (req, res) => {
+    const productId = req.params.id;
+    const editPath = `/dashboard/products/${encodeURIComponent(productId)}/edit`;
+    if (!UUID_RE.test(productId) || !["buyer", "seller"].includes(req.user.role)) return notFoundPage(req, res);
+
+    const files = (req.files || []).filter((file) => file.size > 0);
+    if (!files.length) return go(res, editPath, "error", "no_images");
+
+    const connection = await pool.getConnection();
+    const savedPaths = [];
+    try {
+      await connection.beginTransaction();
+      const [products] = await connection.execute(
+        "SELECT id, status FROM products WHERE id = ? AND seller_id = ? FOR UPDATE",
+        [productId, req.user.id]
+      );
+      const product = products[0];
+      const canEdit = req.user.role === "buyer"
+        ? product?.status === "pending_approval"
+        : ["available", "suspended"].includes(product?.status);
+      if (!canEdit) {
+        await connection.rollback();
+        return notFoundPage(req, res);
+      }
+      if (req.user.role === "buyer") {
+        const [locked] = await connection.execute(
+          "SELECT id FROM client_product_deals WHERE product_id = ? AND status = 'accepted' LIMIT 1 FOR UPDATE",
+          [productId]
+        );
+        if (locked.length) {
+          await connection.rollback();
+          return res.redirect(`/products/${productId}`);
+        }
+      }
+
+      const [imageCounts] = await connection.execute(
+        `SELECT COUNT(*) AS image_count, COALESCE(MAX(sort_order), -1) AS max_sort_order
+         FROM product_images WHERE product_id = ?`,
+        [productId]
+      );
+      const imageCount = Number(imageCounts[0]?.image_count) || 0;
+      if (imageCount + files.length > 6) {
+        await connection.rollback();
+        return go(res, editPath, "error", "too_many_images");
+      }
+
+      let sortOrder = Number(imageCounts[0]?.max_sort_order ?? -1) + 1;
+      for (const file of files) {
+        const result = await saveImage(
+          PUBLIC_MEDIA_ROOT,
+          `products/${req.user.id}/${productId}`,
+          file.buffer,
+          5 * 1024 * 1024
+        );
+        if (!result.ok) {
+          await connection.rollback();
+          await Promise.all(savedPaths.map((imagePath) => deleteFile(PUBLIC_MEDIA_ROOT, imagePath)));
+          return go(res, editPath, "error", result.reason === "too_large" ? "file_too_large" : "invalid_image");
+        }
+        savedPaths.push(result.relativePath);
+        await connection.execute(
+          "INSERT INTO product_images (id, product_id, storage_path, image_name, sort_order) VALUES (UUID(), ?, ?, ?, ?)",
+          [productId, result.relativePath, String(file.originalname || "photo").slice(0, 255), sortOrder++]
+        );
+      }
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback().catch(() => {});
+      await Promise.all(savedPaths.map((imagePath) => deleteFile(PUBLIC_MEDIA_ROOT, imagePath)));
+      throw error;
+    } finally {
+      connection.release();
+    }
+
+    res.redirect(`${editPath}?message=photos_added`);
+  })
+);
 
 // ---------- New product ----------
 router.get("/dashboard/products/new", requireUser, requireListingAccount, wrap(async (req, res) => {

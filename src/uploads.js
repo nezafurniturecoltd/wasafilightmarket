@@ -8,7 +8,8 @@ export function upload(middleware, redirectTo, fixedMessage) {
       const msg = err.code === "LIMIT_FILE_SIZE" ? "A photo is too large"
         : err.code === "LIMIT_FILE_COUNT" || err.code === "LIMIT_UNEXPECTED_FILE" ? "Too many photos selected"
         : "Upload failed";
-      res.redirect(`${redirectTo}?error=${encodeURIComponent(fixedMessage || msg)}`);
+      const destination = typeof redirectTo === "function" ? redirectTo(req) : redirectTo;
+      res.redirect(`${destination}?error=${encodeURIComponent(fixedMessage || msg)}`);
     });
   };
 }
