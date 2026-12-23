@@ -312,11 +312,12 @@ router.get("/members", wrap(async (req, res) => {
   sendPage(res, req, {
     title: "Commissioners",
     body: html`<div class="container page-top"><span class="eyebrow">WASAFI TEAM</span><h1>Commissioners</h1><p class="muted">Meet the verified commissioners who help clients complete deals and prepare products for resale.</p>
-<div class="dashboard-grid">${members.length ? members.map((m) => html`<a class="dashboard-tile" href="/members/${m.id}">
-${mediaUrl(m.avatar_path) ? html`<img class="commissioner-directory-avatar" src="${mediaUrl(m.avatar_path)}" alt="${m.nickname || m.registered_name} profile photo" loading="lazy">` : html`<span class="commissioner-directory-avatar commissioner-directory-avatar-fallback" aria-hidden="true">${(m.nickname || m.registered_name || "W").slice(0, 1).toUpperCase()}</span>`}
+<div class="dashboard-grid">${members.length ? members.map((m) => html`<article class="dashboard-tile commissioner-directory-card">
+${mediaUrl(m.avatar_path) ? html`<button type="button" class="commissioner-avatar-view-button" data-image-viewer-trigger aria-label="View profile photo" title="View profile photo"><img class="commissioner-directory-avatar" src="${mediaUrl(m.avatar_path)}" alt="${m.nickname || m.registered_name} profile photo" loading="lazy"></button>` : html`<span class="commissioner-directory-avatar commissioner-directory-avatar-fallback" aria-hidden="true">${(m.nickname || m.registered_name || "W").slice(0, 1).toUpperCase()}</span>`}
+<a class="commissioner-directory-link" href="/members/${m.id}">
 <h2>${m.nickname || m.registered_name}</h2><p class="muted">${m.location || "Location not provided"}</p>
 <p>${m.average_rating ? html`<span class="rating-display" aria-label="Average rating ${Number(m.average_rating).toFixed(1)} out of 5">${ratingStars(m.average_rating)}</span>` : "Not rated yet"} · ${m.rating_count} ratings</p>
-<p class="muted">${m.bio || ""}</p></a>`) : html`<div class="empty">No commissioner profiles are available yet.</div>`}</div></div>`,
+<p class="muted">${m.bio || ""}</p></a></article>`) : html`<div class="empty">No commissioner profiles are available yet.</div>`}</div></div>`,
   });
 }));
 
@@ -352,7 +353,7 @@ router.get("/members/:id", wrap(async (req, res) => {
   sendPage(res, req, {
     title: member.nickname || member.registered_name,
     body: html`<main class="container page-top commissioner-public-profile"><span class="eyebrow">VERIFIED WASAFI COMMISSIONER</span>
-<div class="commissioner-public-heading">${mediaUrl(member.avatar_path) ? html`<img class="commissioner-public-avatar" src="${mediaUrl(member.avatar_path)}" alt="${member.nickname || member.registered_name} profile photo">` : html`<span class="commissioner-public-avatar commissioner-directory-avatar-fallback" aria-hidden="true">${(member.nickname || member.registered_name || "W").slice(0, 1).toUpperCase()}</span>`}<div><h1>${member.nickname || member.registered_name}</h1><p>${member.nickname ? `Registered name: ${member.registered_name}` : ""}</p></div></div>
+<div class="commissioner-public-heading">${mediaUrl(member.avatar_path) ? html`<button type="button" class="commissioner-avatar-view-button commissioner-avatar-view-button-inline" data-image-viewer-trigger aria-label="View profile photo" title="View profile photo"><img class="commissioner-public-avatar" src="${mediaUrl(member.avatar_path)}" alt="${member.nickname || member.registered_name} profile photo"></button>` : html`<span class="commissioner-public-avatar commissioner-directory-avatar-fallback" aria-hidden="true">${(member.nickname || member.registered_name || "W").slice(0, 1).toUpperCase()}</span>`}<div><h1>${member.nickname || member.registered_name}</h1><p>${member.nickname ? `Registered name: ${member.registered_name}` : ""}</p></div></div>
 ${qs(req.query.message) === "rating_saved" ? html`<div class="notice" role="status">Your rating was saved.</div>` : ""}
 ${qs(req.query.error) === "invalid_review" ? html`<div class="form-error" role="alert">Choose a rating from 1 to 5 and check your comment.</div>` : ""}
 <p class="muted">${member.location || "Location not provided"} · ${member.average_rating

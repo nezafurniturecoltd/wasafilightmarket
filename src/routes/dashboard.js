@@ -175,7 +175,7 @@ ${["saved", "removed"].includes(qs(req.query.message)) ? html`<div class="notice
 ${error ? html`<div class="form-error" role="alert">${profileMessages[error] || "Something went wrong."}</div>` : ""}
 <form action="/dashboard/profile" method="post" enctype="multipart/form-data" data-avatar-form>
 <div class="profile-upload-row">
-<button class="profile-preview${avatarUrl ? " is-viewable" : ""}" type="button" data-avatar-preview aria-label="View profile photo" title="View profile photo"${avatarUrl ? "" : " disabled"}>
+<button class="profile-preview${avatarUrl ? " is-viewable" : ""}" type="button" data-avatar-preview data-image-viewer-trigger aria-label="View profile photo" title="View profile photo"${avatarUrl ? "" : " disabled"}>
 ${avatarUrl ? html`<img class="profile-preview-image" src="${avatarUrl}" alt="${displayName} profile photo">` : html`<span class="profile-preview-fallback" aria-hidden="true">${displayName.slice(0, 1).toUpperCase()}</span>`}
 </button>
 <div class="profile-identity"><strong>${displayName}</strong><span>${profile?.email || req.user.email}</span><small>${role === "seller" ? "Visible on your account menu and public commissioner profile." : "Visible on your account menu."}</small><small>Click a photo to view it full size.</small></div>
@@ -189,12 +189,6 @@ ${avatarUrl ? html`<img class="profile-preview-image" src="${avatarUrl}" alt="${
 <div class="profile-form-actions"><button class="btn" type="submit">Save profile photo</button>
 ${avatarUrl ? html`<button class="btn profile-remove-button" type="submit" formaction="/dashboard/profile/remove" formnovalidate data-remove-avatar>Remove photo</button>` : ""}</div>
 </form>
-<dialog class="profile-image-dialog" data-avatar-viewer aria-labelledby="profile-image-viewer-title">
-<div class="profile-image-dialog-content">
-<div class="profile-image-dialog-heading"><h2 id="profile-image-viewer-title">Profile photo</h2><button type="button" class="profile-dialog-close" data-avatar-viewer-close aria-label="Close image">×</button></div>
-<img data-avatar-viewer-image alt="">
-</div>
-</dialog>
 <dialog class="profile-crop-dialog" data-avatar-crop-dialog aria-labelledby="profile-crop-title">
 <div class="profile-crop-content">
 <div class="profile-image-dialog-heading"><h2 id="profile-crop-title">Crop profile photo</h2><button type="button" class="profile-dialog-close" data-avatar-crop-cancel aria-label="Cancel">×</button></div>

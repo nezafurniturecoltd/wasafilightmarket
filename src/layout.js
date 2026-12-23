@@ -176,7 +176,10 @@ export function sendPage(res, req, { title, body, status = 200, description }) {
 <link rel="stylesheet" href="/css/style.css">
 <script src="/js/app.js" defer></script>
 </head>
-<body>${header(req.user)}${body}${footer()}</body>
+<body>${header(req.user)}${body}<dialog class="profile-image-dialog" data-image-viewer aria-labelledby="image-viewer-title">
+<div class="profile-image-dialog-content"><div class="profile-image-dialog-heading"><h2 id="image-viewer-title">Profile photo</h2><button type="button" class="profile-dialog-close" data-image-viewer-close aria-label="Close image">×</button></div>
+<img data-image-viewer-image alt=""></div>
+</dialog>${footer()}</body>
 </html>`;
   res.status(status).type("html").send(toString(page));
 }

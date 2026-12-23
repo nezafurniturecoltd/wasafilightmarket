@@ -1506,6 +1506,31 @@
     });
   }
 
+  // ---- Full-size profile photo viewer ----
+  var imageViewer = document.querySelector("[data-image-viewer]");
+  var imageViewerImage = document.querySelector("[data-image-viewer-image]");
+  if (imageViewer && imageViewerImage) {
+    function showImageViewer(image) {
+      imageViewerImage.src = image.currentSrc || image.src;
+      imageViewerImage.alt = image.alt || localize("Profile photo", language);
+      imageViewer.showModal();
+    }
+
+    document.querySelectorAll("[data-image-viewer-trigger]").forEach(function (trigger) {
+      trigger.addEventListener("click", function () {
+        var image = trigger.querySelector("img");
+        if (image) showImageViewer(image);
+      });
+    });
+
+    document.querySelector("[data-image-viewer-close]")?.addEventListener("click", function () {
+      imageViewer.close();
+    });
+    imageViewer.addEventListener("click", function (event) {
+      if (event.target === imageViewer) imageViewer.close();
+    });
+  }
+
   // ---- Profile photo preview and validation ----
   var avatarInput = document.querySelector("[data-avatar-input]");
   var avatarForm = document.querySelector("[data-avatar-form]");
@@ -1513,8 +1538,6 @@
     var preview = document.querySelector("[data-avatar-preview]");
     var fileName = document.querySelector("[data-avatar-file-name]");
     var warning = document.querySelector("[data-avatar-warning]");
-    var viewer = document.querySelector("[data-avatar-viewer]");
-    var viewerImage = document.querySelector("[data-avatar-viewer-image]");
     var cropDialog = document.querySelector("[data-avatar-crop-dialog]");
     var cropCanvas = document.querySelector("[data-avatar-crop-canvas]");
     var cropZoom = document.querySelector("[data-avatar-zoom]");
@@ -1584,21 +1607,6 @@
       warning.hidden = true;
       cropWarning.hidden = true;
     }
-
-    preview.addEventListener("click", function () {
-      var image = preview.querySelector("img");
-      if (!image || !viewer || !viewerImage) return;
-      viewerImage.src = image.currentSrc || image.src;
-      viewerImage.alt = image.alt || localize("Profile photo", language);
-      viewer.showModal();
-    });
-
-    document.querySelector("[data-avatar-viewer-close]")?.addEventListener("click", function () {
-      viewer.close();
-    });
-    viewer?.addEventListener("click", function (event) {
-      if (event.target === viewer) viewer.close();
-    });
 
     document.querySelectorAll("[data-avatar-crop-cancel]").forEach(function (button) {
       button.addEventListener("click", cancelCrop);

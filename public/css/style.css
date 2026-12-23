@@ -1072,7 +1072,16 @@ html[data-theme="dark"] .profile-workspace-card h2 { color: #dce5ef; }
 .commissioner-public-profile > .panel { margin: 18px 0; }
 .commissioner-public-profile > h1 { margin: 7px 0; color: #203d5d; font-size: clamp(30px, 4vw, 40px); letter-spacing: -1px; }
 .commissioner-directory-avatar, .commissioner-public-avatar { display: block; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #eaf0f4; }
-.commissioner-directory-avatar { margin: 0 auto 14px; }
+.commissioner-avatar-view-button { display: block; flex: 0 0 auto; padding: 0; border: 0; border-radius: 50%; background: transparent; line-height: 0; cursor: zoom-in; }
+.commissioner-avatar-view-button:focus-visible { outline: 3px solid #AC8968; outline-offset: 4px; }
+.commissioner-directory-card .commissioner-avatar-view-button { margin: 0 auto 14px; }
+.commissioner-avatar-view-button-inline { margin: 0; }
+.commissioner-directory-card .commissioner-directory-avatar-fallback { margin: 0 auto 14px; }
+.commissioner-public-heading .commissioner-directory-avatar-fallback { margin: 0; }
+.commissioner-directory-link { display: block; color: inherit; }
+.commissioner-directory-link h2 { margin: 0 0 8px; color: var(--ink); font-size: 17px; font-weight: 800; }
+.commissioner-directory-link p { margin-top: 8px; line-height: 1.55; }
+.commissioner-directory-link:focus-visible { outline: 3px solid #AC8968; outline-offset: 4px; border-radius: 4px; }
 .commissioner-directory-avatar-fallback { display: grid; place-items: center; color: #315a48; font-size: 25px; font-weight: 800; }
 .commissioner-public-heading { display: flex; align-items: center; gap: 18px; margin: 10px 0 16px; }
 .commissioner-public-avatar { width: 112px; height: 112px; flex: 0 0 auto; }
