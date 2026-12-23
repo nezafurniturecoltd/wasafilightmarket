@@ -1372,7 +1372,7 @@ body { background: var(--canvas); color: var(--ink); }
   }
 }
 
-/* Classic, colorful sign-in and sign-up experience */
+/* Warm sign-in and sign-up experience */
 .auth-page {
   display: grid;
   flex: 1;
@@ -1729,8 +1729,8 @@ html[data-theme="dark"] .notification-unread-label { background: #5A4939; color:
   font-weight: 800;
   text-decoration: none;
 }
-.hero-login-link:hover { color: #b6e8c2; text-decoration: underline; text-underline-offset: 4px; }
-.hero-login-link:focus-visible { border-radius: 4px; outline: 2px solid #b6e8c2; outline-offset: 2px; }
+.hero-login-link:hover { color: #AC8968; text-decoration: underline; text-underline-offset: 4px; }
+.hero-login-link:focus-visible { border-radius: 4px; outline: 2px solid #AC8968; outline-offset: 2px; }
 .hero-phone-title {
   display: block;
   max-width: 170px;
@@ -1799,7 +1799,7 @@ html[data-theme="dark"] .notification-unread-label { background: #5A4939; color:
 }
 .auth-story-main { margin: 12px 0 20px; }
 .auth-register-page .auth-story-main { margin-block: 12px 20px; }
-@media (max-width: 780px) {
+@media (max-width: 820px) {
   .hero-phone-panel { min-height: 340px; }
   .hero-phone-image { max-height: 310px; }
   .auth-story { min-height: 0; padding: 18px 24px; }
