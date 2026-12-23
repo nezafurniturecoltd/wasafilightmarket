@@ -1,9 +1,14 @@
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import { access, cp, mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 // Set WASAFI_STORAGE_ROOT to a persistent mount (for example, /data on Wasmer).
-const STORAGE_ROOT = path.resolve(process.env.WASAFI_STORAGE_ROOT || process.cwd());
+const wasmerVolumeRoot = "/data";
+const defaultStorageRoot = process.platform !== "win32" && existsSync(wasmerVolumeRoot)
+  ? wasmerVolumeRoot
+  : process.cwd();
+const STORAGE_ROOT = path.resolve(process.env.WASAFI_STORAGE_ROOT || defaultStorageRoot);
 const LEGACY_UPLOADS_MARKER = path.join(STORAGE_ROOT, ".legacy-uploads-migrated");
 // Public images (products, avatars) are served through /media/... with checks.
 export const PUBLIC_MEDIA_ROOT = path.join(STORAGE_ROOT, "media_uploads");
@@ -13,7 +18,11 @@ export const PRIVATE_ROOT = path.join(STORAGE_ROOT, "private_uploads");
 export const MIME_BY_EXT = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
 
 export async function migrateLegacyUploads() {
-  if (STORAGE_ROOT === path.resolve(process.cwd())) return false;
+  console.info(`WasaFi upload storage root: ${STORAGE_ROOT}`);
+  if (STORAGE_ROOT === path.resolve(process.cwd())) {
+    console.warn("App-local uploads may not persist across deployments; configure WASAFI_STORAGE_ROOT to use a persistent volume.");
+    return false;
+  }
 
   await mkdir(STORAGE_ROOT, { recursive: true });
   try {

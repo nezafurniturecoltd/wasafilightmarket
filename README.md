@@ -32,14 +32,17 @@ profiles. Clients can browse commissioner profiles and leave dated ratings.
 Product photos are resized and compressed to JPEG in the browser before upload.
 The app stores uploads on the local filesystem by default; database records store
 only their relative paths. For Wasmer, create a persistent volume mounted at
-`/data` and set `WASAFI_STORAGE_ROOT=/data` in the app environment. Both public
-media and private seller-verification photos will then persist under that mount.
+`/data` and set `WASAFI_STORAGE_ROOT=/data` in the app environment. If the
+variable is missing, Linux deployments automatically use `/data` when that
+directory exists; local development continues to use the project directory.
+Both public media and private seller-verification photos persist under the
+selected storage root.
 
-Before switching an existing deployment to the volume, copy the current
-`media_uploads/` and `private_uploads/` directories are copied into `/data/`
-on the first startup with the variable set, preserving their names and
-subdirectories. This keeps the existing database paths valid. The migration
-runs once and leaves existing files in Git until you verify the deployed images.
+On the first startup with a persistent root selected, the app copies existing
+`media_uploads/` and `private_uploads/` directories into that root, preserving
+their names and subdirectories so database paths remain valid. This one-time
+migration only copies files that still exist in the old app filesystem; it
+cannot recover files already removed by a deployment, so keep a backup.
 Wasmer volume setup and access details:
 https://docs.wasmer.io/edge/learn/volumes
 
