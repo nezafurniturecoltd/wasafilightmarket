@@ -9,8 +9,7 @@
     "dev": "node --watch server.js",
     "test": "node --test",
     "create-admin": "node scripts/create-admin.js",
-    "setup-db": "node scripts/setup-database.js",
-    "import-phone-tacs": "node scripts/import-phone-tacs.js"
+    "setup-db": "node scripts/setup-database.js"
   },
   "engines": {
     "node": ">=20"

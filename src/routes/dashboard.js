@@ -11,6 +11,7 @@ import { mediaUrl, saveImage, deleteFile, PUBLIC_MEDIA_ROOT, PRIVATE_ROOT } from
 import { insertNotification, notifyAdministrators } from "../notifications.js";
 import { completeInquirySale } from "../inquiry-sales.js";
 import { insertCommissionFee } from "../commission-fees.js";
+import { findPhoneByTac } from "../phone-catalog.js";
 
 const router = Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -573,11 +574,7 @@ router.post("/dashboard/products/phone-lookup", requireUser, requireListingAccou
   );
   if (!categories.length) return res.status(400).json({ found: false, message: "Choose Phones and smartphones first." });
 
-  const [devices] = await pool.execute(
-    "SELECT brand, model_details FROM phone_tac_catalog WHERE tac = ? LIMIT 1",
-    [imei.slice(0, 8)]
-  );
-  const device = devices[0];
+  const device = findPhoneByTac(imei.slice(0, 8));
   if (!device) {
     return res.status(404).json({
       found: false,
@@ -617,11 +614,7 @@ router.post("/dashboard/products/new", requireUser, requireListingAccount, uploa
   const isSmartphone = cat[0].name === "Phones and smartphones";
   if (isSmartphone) {
     if (!isValidImei(phoneImei)) return back("Enter a valid 15-digit phone IMEI");
-    const [devices] = await pool.execute(
-      "SELECT brand, model_details FROM phone_tac_catalog WHERE tac = ? LIMIT 1",
-      [phoneImei.slice(0, 8)]
-    );
-    const device = devices[0];
+    const device = findPhoneByTac(phoneImei.slice(0, 8));
     if (!device) return back("Phone model not found in our catalog. Please arrange an offline sale.");
     title = phoneListingTitle(device.brand, device.model_details);
     description = `${description}\n\nVerified phone model: ${device.brand}. ${device.model_details} (TAC ${phoneImei.slice(0, 8)}).`;

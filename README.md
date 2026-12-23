@@ -46,11 +46,10 @@ and apply [`sql/002_company_marketplace.sql`](./sql/002_company_marketplace.sql)
 and [`sql/003_expand_marketplace_categories.sql`](./sql/003_expand_marketplace_categories.sql)
 and [`sql/004_client_product_deals.sql`](./sql/004_client_product_deals.sql)
 and [`sql/005_notifications.sql`](./sql/005_notifications.sql) and
-[`sql/006_expense_ideas_and_commission_fees.sql`](./sql/006_expense_ideas_and_commission_fees.sql) and
-[`sql/007_phone_tac_catalog.sql`](./sql/007_phone_tac_catalog.sql)
+[`sql/006_expense_ideas_and_commission_fees.sql`](./sql/006_expense_ideas_and_commission_fees.sql)
 before running the updated app. These migrations add expanded marketplace
 categories, the client/commissioner deal workflow, notifications, and the
-commissioner fee ledger, shared expense feedback, and phone TAC lookup catalog without removing existing
+commissioner fee ledger and shared expense feedback without removing existing
 listings. Migration 004 also moves currently live products owned by client
 accounts into the private commissioner-deal queue; products already transferred
 to a commissioner remain live.
@@ -59,11 +58,11 @@ categories already. `npm run setup-db` drops and recreates the configured
 database, so it now refuses to run unless you explicitly confirm the reset for
 that command. Never use it on a database with data you need to keep.
 
-The phone listing feature uses [`data/tac_full.csv`](./data/tac_full.csv). After
-applying migration 007 (or creating a fresh database), import the catalog with
-`npm run import-phone-tacs`. Six- and seven-digit numeric TACs are padded to
-eight digits; malformed TAC rows are skipped. The entered full IMEI is checked
-but is not stored with the product.
+The phone listing feature loads [`data/tac_full.csv`](./data/tac_full.csv) into
+a server-side in-memory index at startup; it does not require the TAC catalog
+to be imported into MySQL. Six- and seven-digit numeric TACs are padded to
+eight digits, malformed rows are skipped, and duplicate TACs use the last row.
+The entered full IMEI is checked but is not stored with the product.
 
 Administrators can create verified commissioner accounts with an initial password.
 Administrators record business expenses; commissioners can comment on those
