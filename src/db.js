@@ -7,6 +7,9 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || "wasafi_light_market",
   user: process.env.DB_USER || "wasafi",
   password: process.env.DB_PASSWORD,
+  // Wasmer's managed MySQL requires TLS and uses a private certificate authority.
+  // Enable this only for that hosted connection so local XAMPP remains unchanged.
+  ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : undefined,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
