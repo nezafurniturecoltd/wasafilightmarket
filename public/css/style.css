@@ -1345,7 +1345,7 @@ body { background: var(--canvas); color: var(--ink); }
 .sub-list a, .category-menu-card, .subcategory-card { border-color: #E6DED6; }
 .sub-list a, .category-menu-title, .category-menu-heading strong, .subcategory-card strong { color: #865D36; }
 .gallery-thumbnails button.active { border-color: #AC8968; }
-.footer { background: #3E362E; color: #F7F4F1; }
+.footer { background: #3E362E; color: #03082b; }
 .footer p, .footer small { color: #D7C8BA; }
 .profile-menu > summary, .profile-dropdown, .account-nav, .account-nav a.active,
 .profile-upload-row, .product-facts > div, .product-seller-card { border-color: #E6DED6; background: #fff; }
