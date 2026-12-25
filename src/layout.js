@@ -168,6 +168,7 @@ export function sendPage(res, req, { title, body, status = 200, description }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="VVan51phvu2iB-x0t4Z6IHV1bYOPM8-eCCRfmKbkOf0" />
 <title>${fullTitle}</title>
 <meta name="description" content="${desc}">
 <link rel="icon" href="/logo/wasafi-shop-icon.svg" type="image/svg+xml">
