@@ -245,7 +245,7 @@ html[data-theme="dark"] .marketplace-cart-seller > p { color: #a5bba8; }
 .footer { padding: 48px 0 28px; background: #07182b; color: #d7e5f5; }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .footer-brand { font-size: 17px; font-weight: 850; }
-.footer p, .footer small { color: #91a8c2; }
+.footer p, .footer small { color: #052242; }
 .footer p { margin: 8px 0 0; font-size: 13px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 20px; font-size: 12px; }
 .footer-inner small { width: 100%; padding-top: 18px; border-top: 1px solid #ffffff17; }
@@ -1346,7 +1346,7 @@ body { background: var(--canvas); color: var(--ink); }
 .sub-list a, .category-menu-title, .category-menu-heading strong, .subcategory-card strong { color: #865D36; }
 .gallery-thumbnails button.active { border-color: #AC8968; }
 .footer { background: #3E362E; color: #03082b; }
-.footer p, .footer small { color: #D7C8BA; }
+.footer p, .footer small { color: #051230; }
 .profile-menu > summary, .profile-dropdown, .account-nav, .account-nav a.active,
 .profile-upload-row, .product-facts > div, .product-seller-card { border-color: #E6DED6; background: #fff; }
 .account-nav a { color: #6E5B4A; }
