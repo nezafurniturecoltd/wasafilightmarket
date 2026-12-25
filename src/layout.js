@@ -161,8 +161,11 @@ function footer() {
 
 /** Wraps page content in the shared layout and sends it. */
 export function sendPage(res, req, { title, body, status = 200, description }) {
+  const siteUrl = "https://wasafilightmarket.wasmer.app";
   const fullTitle = title ? `${title} | WasaFi Light Market` : "WasaFi Light Market | Rwanda Marketplace";
   const desc = description || "Discover electronics, vehicles, property, home and garden goods, agricultural products, fashion and local services across Rwanda.";
+  const pageUrl = new URL(req.path, siteUrl).href;
+  const previewImage = `${siteUrl}/WSL%20Green%20Gold%20Market%20Logo.png`;
   const page = html`<!doctype html>
 <html lang="en">
 <head>
@@ -171,6 +174,19 @@ export function sendPage(res, req, { title, body, status = 200, description }) {
 <meta name="google-site-verification" content="VVan51phvu2iB-x0t4Z6IHV1bYOPM8-eCCRfmKbkOf0" />
 <title>${fullTitle}</title>
 <meta name="description" content="${desc}">
+<meta name="author" content="Vainqueur Karo">
+<link rel="canonical" href="${pageUrl}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WasaFi Light Market">
+<meta property="og:title" content="${fullTitle}">
+<meta property="og:description" content="${desc}">
+<meta property="og:url" content="${pageUrl}">
+<meta property="og:image" content="${previewImage}">
+<meta property="og:image:alt" content="WasaFi Light Market logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${fullTitle}">
+<meta name="twitter:description" content="${desc}">
+<meta name="twitter:image" content="${previewImage}">
 <link rel="icon" href="/logo/wasafi-shop-icon.svg" type="image/svg+xml">
 <link rel="shortcut icon" href="/logo/wasafi-shop-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo/wasafi-shop-icon.svg">

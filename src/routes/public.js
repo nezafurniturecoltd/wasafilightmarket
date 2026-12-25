@@ -452,7 +452,14 @@ router.get("/sold", wrap(async (req, res) => {
 router.get("/about", (req, res) => {
   sendPage(res, req, {
     title: "About",
-    body: html`<div class="container page-top"><h1>About WasaFi Light Market</h1><div class="panel"><p>WasaFi Light Market is a Rwanda-focused digital marketplace designed to make it easier to discover and compare electronics, vehicles, property, home and garden goods, agricultural products, fashion and local services.</p><p>Clients can buy and list products. WasaFi commissioners help clients manage product deals and record company purchases and sales.</p><p>WasaFi does not replace independent checks of ownership, condition, title documents or transaction safety. Buyers should verify important details before paying.</p></div></div>`,
+    description: "Learn how WasaFi Light Market connects buyers, clients and verified commissioners across Rwanda, and how the marketplace handles listings and deals.",
+    body: html`<div class="container page-top"><h1>About WasaFi Light Market</h1>
+<div class="panel"><p>WasaFi Light Market is a Rwanda-focused online marketplace for discovering electronics, vehicles, property, home and garden goods, agricultural products, fashion and local services.</p>
+<h2>How the marketplace works</h2>
+<p>Visitors can browse public categories and available listings. A client creates an account to publish a product for review and to manage its sale. Client listings remain private to the client, verified commissioners and administrators until a commissioner completes the purchase.</p>
+<p>Verified commissioners can express interest in a client listing. The client chooses a commissioner and sends an offer. Once the commissioner accepts, the deal is locked while the purchase is completed. After recording the purchase, the commissioner can prepare and publish the item for resale. Buyers can then contact the seller, ask questions and arrange the transaction directly.</p>
+<p>Clients and buyers can review commissioner profiles and ratings. WasaFi provides marketplace tools and does not guarantee a product's ownership, condition, listing accuracy or transaction outcome. Always inspect items and verify important details before paying.</p>
+<p>Platform design and development: <a href="https://github.com/vainqueurkaro" rel="me">Vainqueur Karo</a>.</p></div></div>`,
   });
 });
 
